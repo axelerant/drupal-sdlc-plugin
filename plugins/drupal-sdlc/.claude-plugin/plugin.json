@@ -5,6 +5,6 @@
   "author": {
     "name": "Axelerant"
   },
-  "repository": "https://github.com/Pulkit0111/axelerant-automated-sdlc",
+  "repository": "https://github.com/axelerant-os/drupal-sdlc-plugin",
   "keywords": ["drupal", "sdlc", "jira", "automation", "testing", "ci"]
 }

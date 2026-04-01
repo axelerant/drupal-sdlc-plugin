@@ -1,6 +1,6 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "axelerant-automated-sdlc",
+  "name": "drupal-sdlc-plugin",
   "description": "Axelerant's Claude Code plugins for AI-native software development lifecycle automation",
   "owner": {
     "name": "Axelerant",
@@ -12,7 +12,7 @@
       "description": "AI-native SDLC automation for Drupal: spec-first, test-first workflow with Jira integration, config management, module scaffolding, and quality enforcement.",
       "category": "development",
       "source": "./plugins/drupal-sdlc",
-      "homepage": "https://github.com/Pulkit0111/axelerant-automated-sdlc"
+      "homepage": "https://github.com/axelerant-os/drupal-sdlc-plugin"
     }
   ]
 }

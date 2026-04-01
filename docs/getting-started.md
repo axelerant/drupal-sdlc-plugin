@@ -12,8 +12,8 @@
 ## Step 1: Install the Plugin
 
 ```
-/plugin marketplace add Pulkit0111/axelerant-automated-sdlc
-/plugin install drupal-sdlc@Pulkit0111/axelerant-automated-sdlc
+/plugin marketplace add axelerant-os/drupal-sdlc-plugin
+/plugin install drupal-sdlc@axelerant-os/drupal-sdlc-plugin
 ```
 
 ## Step 2: Configure Your Project

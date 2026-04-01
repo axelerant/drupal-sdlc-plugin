@@ -95,7 +95,7 @@ cat .mcp.json 2>/dev/null | head -1 || echo "NOT FOUND"
 
 Find the template:
 ```bash
-ls ~/.claude/plugins/cache/axelerant-automated-sdlc/drupal-sdlc/*/templates/mcp.json 2>/dev/null | tail -1
+ls ~/.claude/plugins/cache/drupal-sdlc-plugin/drupal-sdlc/*/templates/mcp.json 2>/dev/null | tail -1
 ```
 
 Copy that file to `.mcp.json` in the current project root.
@@ -204,7 +204,7 @@ cat drupal-claude.yml 2>/dev/null | head -1 || echo "NOT FOUND"
 **If NOT FOUND:** Auto-create from plugin template.
 
 ```bash
-ls ~/.claude/plugins/cache/axelerant-automated-sdlc/drupal-sdlc/*/templates/drupal-claude.yml 2>/dev/null | tail -1
+ls ~/.claude/plugins/cache/drupal-sdlc-plugin/drupal-sdlc/*/templates/drupal-claude.yml 2>/dev/null | tail -1
 ```
 
 Copy that template to `drupal-claude.yml` in the project root.
