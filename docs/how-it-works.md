@@ -6,7 +6,7 @@ The plugin is a single Claude Code plugin (`drupal-sdlc`) containing:
 
 ```
 drupal-sdlc/
-├── skills/          10 slash commands for SDLC automation
+├── skills/          11 slash commands for SDLC automation
 ├── rules/           3 context rules for Drupal patterns
 ├── hooks/           Pre/Post tool hooks for safety
 ├── settings.json    Permissions allowlist
@@ -31,6 +31,7 @@ Skills are the primary interface. Each skill is a markdown file that defines a w
 | `pr-creator` | Creates GitHub PRs with full context |
 | `pr-reviewer` | Reviews PRs with security and AC coverage checks |
 | `hotfix` | Streamlined urgent fix workflow |
+| `onboarding` | Post-install setup verification and config file creation |
 
 ### Rules
 

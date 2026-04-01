@@ -43,23 +43,26 @@ Spec-first, test-first Drupal development with Jira integration.
 | `/pr-reviewer` | Review PRs with security checklist and AC coverage |
 | `/work-on-jira-ticket` | Full SDLC automation: spec → build → test → PR → review |
 | `/hotfix` | Urgent fix bypass workflow (skips spec for speed) |
+| `/onboarding` | Post-install setup verification and auto-creation of config files |
 
 ## How It Works
 
-1. **Trigger:** `work on jira ticket TDP-XX`
-2. **Read:** Fetches ticket details from Jira via MCP
-3. **Spec:** Generates implementation plan with Drupal-specific constructs
-4. **Approve:** Human checkpoint — you review and approve the spec
-5. **Build:** Generates config YAML, scaffolds modules, writes code
-6. **Validate:** Runs quality checks, config round-trip, visual verification
-7. **Test:** Generates and runs Playwright + PHPUnit tests
-8. **PR:** Creates PR with full context, test results, risk level
-9. **Review:** Automated code review with security checklist
-10. **Done:** GitHub Action transitions Jira ticket on merge
+1. **Read:** Fetches ticket details from Jira via MCP
+2. **Spec:** Generates implementation plan with Drupal-specific constructs
+3. **Approve:** Human checkpoint — you review and approve the spec
+4. **Post spec:** Posts approved spec as a comment on the Jira ticket
+5. **Transition:** Moves Jira ticket to In Progress
+6. **Branch:** Creates feature branch from main
+7. **Build:** Generates config YAML, scaffolds modules, writes code
+8. **Validate:** Runs quality checks, config round-trip, visual verification
+9. **Test:** Generates and runs Playwright + PHPUnit tests
+10. **PR:** Creates PR with full context, test results, risk level
+11. **Review:** Automated code review with security checklist
+12. **Done:** You merge the PR, GitHub Action transitions Jira ticket to Done
 
 ## What's Included
 
-- **10 skills** — full SDLC coverage from spec to review
+- **11 skills** — full SDLC coverage from onboarding to review
 - **3 rules** — Drupal config YAML, custom module, and API integration patterns
 - **Hooks** — protected file guard + PHP syntax check on save
 - **Permissions** — pre-configured allowlist for Drupal/Jira/GitHub tools
@@ -77,6 +80,9 @@ Spec-first, test-first Drupal development with Jira integration.
 
 ## Documentation
 
+**Full documentation:** [Drupal SDLC Plugin — Axelerant Handbook](https://axelerant.atlassian.net/wiki/spaces/AH/pages/5886083085/Drupal+SDLC+Plugin)
+
+Quick reference (local):
 - [Getting Started](docs/getting-started.md)
 - [How It Works](docs/how-it-works.md)
 - [Skills Reference](docs/skills-reference.md)

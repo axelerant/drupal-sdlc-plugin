@@ -1,5 +1,19 @@
 # Skills Reference
 
+## onboarding
+
+**Trigger:** `run plugin onboarding` or `/onboarding`
+
+**What it does:** Runs a setup checklist after installing the plugin on a new project. Checks Node.js version, `GITHUB_TOKEN`, MCP connectivity (Playwright, GitHub, Atlassian), and auto-creates `.mcp.json`, `drupal-claude.yml`, and `CLAUDE.md` plugin sections if missing.
+
+**Inputs:** None
+
+**Outputs:** Pass/fail summary table with exact fix instructions for anything that failed
+
+**Key feature:** Run this before anything else on a new project. Re-run after fixing issues — it's idempotent.
+
+---
+
 ## work-on-jira-ticket
 
 **Trigger:** `work on jira ticket {KEY}-X` or `/work-on-jira-ticket {KEY}-X`
