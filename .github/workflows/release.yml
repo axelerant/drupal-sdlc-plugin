@@ -1,0 +1,47 @@
+name: Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version number (e.g. 1.1.2)"
+        required: true
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Bump version in marketplace.json
+        run: |
+          jq --arg v "${{ github.event.inputs.version }}" '.plugins[0].version = $v' marketplace.json > tmp && mv tmp marketplace.json
+
+      - name: Bump version in plugin.json
+        run: |
+          jq --arg v "${{ github.event.inputs.version }}" '.version = $v' plugins/drupal-sdlc/.claude-plugin/plugin.json > tmp && mv tmp plugins/drupal-sdlc/.claude-plugin/plugin.json
+
+      - name: Commit version bump
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add marketplace.json plugins/drupal-sdlc/.claude-plugin/plugin.json
+          git commit -m "chore: bump version to ${{ github.event.inputs.version }}"
+          git push
+
+      - name: Create and push tag
+        run: |
+          git tag v${{ github.event.inputs.version }} -m "Release v${{ github.event.inputs.version }}"
+          git push origin v${{ github.event.inputs.version }}
+
+      - name: Create GitHub release
+        run: |
+          gh release create v${{ github.event.inputs.version }} \
+            --title "v${{ github.event.inputs.version }}" \
+            --generate-notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

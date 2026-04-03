@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] - 2026-04-03
+
+### Fixed
+- Removed GITHUB_TOKEN requirement from onboarding — gh CLI auth is sufficient
+- Removed GitHub MCP server from generated .mcp.json template; gh CLI handles all GitHub operations
+
 ## [1.1.0] - 2026-04-01
 
 ### Added
@@ -9,7 +15,6 @@
 
 ### Changed
 - MCP servers moved from plugin-level to project-level `.mcp.json` (created by onboarding)
-- GITHUB_TOKEN used directly instead of requiring separate GITHUB_PERSONAL_ACCESS_TOKEN
 - Repository migrated to axelerant-os/drupal-sdlc-plugin
 
 ### Fixed
