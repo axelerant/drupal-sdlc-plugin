@@ -36,9 +36,21 @@ Generate a GitHub personal access token at [github.com/settings/tokens](https://
 
 Add it to your shell profile:
 
+**zsh (most common):**
 ```shell
 echo 'export GITHUB_TOKEN=ghp_your_token_here' >> ~/.zshrc
 source ~/.zshrc
+```
+
+**bash:**
+```shell
+echo 'export GITHUB_TOKEN=ghp_your_token_here' >> ~/.bash_profile
+source ~/.bash_profile
+```
+
+**fish:**
+```shell
+set -Ux GITHUB_TOKEN ghp_your_token_here
 ```
 
 > This only needs to be done once per machine.
