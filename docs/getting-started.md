@@ -22,7 +22,7 @@ No nvm? Install from [nodejs.org](https://nodejs.org) (LTS).
 
 ---
 
-## Step 2 — Set up gh CLI and GITHUB_TOKEN
+## Step 2 — Authenticate gh CLI
 
 Install the [GitHub CLI](https://cli.github.com/) if you haven't already, then authenticate:
 
@@ -30,28 +30,7 @@ Install the [GitHub CLI](https://cli.github.com/) if you haven't already, then a
 gh auth login
 ```
 
-Generate a GitHub personal access token at [github.com/settings/tokens](https://github.com/settings/tokens):
-- Type: **Classic**
-- Scopes: `repo` + `read:org`
-
-Add it to your shell profile:
-
-**zsh (most common):**
-```shell
-echo 'export GITHUB_TOKEN=ghp_your_token_here' >> ~/.zshrc
-source ~/.zshrc
-```
-
-**bash:**
-```shell
-echo 'export GITHUB_TOKEN=ghp_your_token_here' >> ~/.bash_profile
-source ~/.bash_profile
-```
-
-**fish:**
-```shell
-set -Ux GITHUB_TOKEN ghp_your_token_here
-```
+Choose "GitHub.com", "HTTPS", and authenticate via browser. Verify with `gh auth status`.
 
 > This only needs to be done once per machine.
 
@@ -112,7 +91,7 @@ git commit -m "chore: add Claude SDLC plugin config"
 git push
 ```
 
-Team members only need to run Steps 1–4 once per machine (Node, gh CLI, Atlassian MCP, install plugin), then `run onboarding` in the project — it detects that setup is already done and skips auto-detection.
+Team members only need to run Steps 1–3 once per machine (Node, gh CLI, Atlassian MCP), then Step 4 (install plugin) + `run onboarding` in the project — it detects that setup is already done and skips auto-detection.
 
 ---
 

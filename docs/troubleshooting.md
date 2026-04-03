@@ -53,19 +53,12 @@ The MCP is working. The Jira ticket itself is empty — verify in Jira.
 Fix: Install from [cli.github.com](https://cli.github.com/), then `gh auth login`.
 
 **GitHub operations return "Not Found" on private repos**
-Cause: `GITHUB_TOKEN` not set or has insufficient scopes.
-Fix: Check `echo $GITHUB_TOKEN`. If missing, add to `~/.zshrc` and restart Claude Code. If set, regenerate with `repo` + `read:org` scopes.
+Cause: `gh` CLI not authenticated or lacking access to the repo.
+Fix: Run `gh auth login` and ensure you have access to the repository. For org repos, make sure your GitHub account has been granted access to the organization.
 
-**Token is set but Claude still can't see it**
-Cause: Claude Code reads env vars at launch.
-Fix: `source ~/.zshrc`, then close and fully reopen Claude Code.
-
-**Org repos return 404 errors**
-Cause: `read:org` scope missing.
-Fix: Regenerate token with `read:org` ticked, update `~/.zshrc`, restart.
-
-**Token expired**
-Fix: Regenerate at [github.com/settings/tokens](https://github.com/settings/tokens), update `~/.zshrc`, restart Claude Code.
+**Org repos return 403/404 errors**
+Cause: Your GitHub account doesn't have access to the organization's repos.
+Fix: Run `gh auth refresh -s read:org` to add org read scope, or ask the org admin to grant your account access.
 
 ---
 

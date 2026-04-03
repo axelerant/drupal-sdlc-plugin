@@ -13,7 +13,7 @@ Spec-first, test-first Drupal development with Jira integration.
 
 ## Setup
 
-1. Check Node.js 18+, authenticate `gh` CLI, set `GITHUB_TOKEN`, connect Atlassian MCP (one-time per machine)
+1. Check Node.js 18+, authenticate `gh` CLI, connect Atlassian MCP (one-time per machine)
 2. Run `/init` then `run onboarding` — auto-detects your project, creates `.mcp.json`, appends CLAUDE.md sections
 3. Commit `.mcp.json` and `CLAUDE.md` — team members run onboarding to complete their setup
 4. Copy CI templates to `.github/workflows/`, edit 2 values, add 3 GitHub secrets
