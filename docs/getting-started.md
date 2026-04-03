@@ -1,100 +1,145 @@
+<!-- SOURCE OF TRUTH: This file. Mirror changes to Confluence: https://axelerant.atlassian.net/wiki/spaces/AH/pages/5886083085 -->
+
 # Getting Started
 
-## Prerequisites
+Seven steps. No config files to fill in — onboarding auto-detects your project.
 
-- **Claude Code CLI** installed and authenticated
-- **DDEV** installed and working
-- **Drupal 10 or 11** project with Composer
-- **GitHub repository** for your project
-- **Node.js 20+** for Playwright tests
-- **Jira project** (optional but recommended for full workflow)
+---
 
-## Step 1: Install the Plugin
+## Step 1 — Check Node.js 18+
+
+```shell
+node --version
+```
+
+Must be `v18.x.x` or higher. If not:
+
+```shell
+nvm install 20 && nvm alias default 20
+```
+
+No nvm? Install from [nodejs.org](https://nodejs.org) (LTS).
+
+---
+
+## Step 2 — Set up gh CLI and GITHUB_TOKEN
+
+Install the [GitHub CLI](https://cli.github.com/) if you haven't already, then authenticate:
+
+```shell
+gh auth login
+```
+
+Generate a GitHub personal access token at [github.com/settings/tokens](https://github.com/settings/tokens):
+- Type: **Classic**
+- Scopes: `repo` + `read:org`
+
+Add it to your shell profile:
+
+```shell
+echo 'export GITHUB_TOKEN=ghp_your_token_here' >> ~/.zshrc
+source ~/.zshrc
+```
+
+> This only needs to be done once per machine.
+
+---
+
+## Step 3 — Connect Atlassian MCP
+
+In Claude Code: **Settings → MCP Servers → Add Server → search "Atlassian" → Connect**
+
+Authorize with your Axelerant Atlassian account. This is a one-time OAuth flow.
+
+> This only needs to be done once per machine.
+
+---
+
+## Step 4 — Install the plugin
+
+Run these inside a Claude Code session opened from your Drupal project directory:
 
 ```
 /plugin marketplace add axelerant-os/drupal-sdlc-plugin
 /plugin install drupal-sdlc@axelerant-os/drupal-sdlc-plugin
+/reload-plugins
 ```
 
-## Step 2: Run Onboarding
+Enable auto-updates so you always get the latest version: `/plugin` → Marketplaces → `drupal-sdlc-plugin` → Enable auto-update.
 
-Run `/drupal-sdlc:onboarding` — it auto-detects your project settings (drush prefix, quality command, GitHub owner/repo, entity types), sets up MCP servers, and generates CLAUDE.md sections. No configuration files to fill in manually.
+---
 
-## Step 3: Set Up CI
+## Step 5 — Run /init then onboarding
 
-### Copy workflow files
+First, generate a `CLAUDE.md` with your project's context:
 
-```bash
+```
+/init
+```
+
+Then run onboarding — it checks your setup and auto-detects your project values (drush prefix, quality command, GitHub owner/repo, Jira cloud ID):
+
+```
+run onboarding
+```
+
+Onboarding will:
+- Create `.mcp.json` (Playwright MCP config)
+- Create `.claude/settings.local.json` (`enableAllProjectMcpServers: true`)
+- Append SDLC workflow sections to `CLAUDE.md` using auto-detected values
+
+After onboarding creates files, **restart Claude Code** and re-run `run onboarding` to verify all checks pass.
+
+---
+
+## Step 6 — Commit and share with your team
+
+```shell
+git add .mcp.json CLAUDE.md
+git commit -m "chore: add Claude SDLC plugin config"
+git push
+```
+
+Team members only need to run Steps 1–4 once per machine (Node, gh CLI, Atlassian MCP, install plugin), then `run onboarding` in the project — it detects that setup is already done and skips auto-detection.
+
+---
+
+## Step 7 — Set up CI
+
+```shell
 mkdir -p .github/workflows
-cp <plugin-path>/templates/ci.yml .github/workflows/ci.yml
-cp <plugin-path>/templates/jira-transition.yml .github/workflows/jira-transition.yml
 ```
 
-> ⚠️ Required edit before CI will run: Open `.github/workflows/ci.yml` and update
-> `DDEV_PROJECT_NAME` and `BASE_URL` on lines 8–9. The workflow will fail immediately
-> with a clear error until these are set.
+Copy both workflow templates from the [plugin repository](https://github.com/axelerant-os/drupal-sdlc-plugin/tree/main/plugins/drupal-sdlc/templates):
+- `ci.yml` → `.github/workflows/ci.yml`
+- `jira-transition.yml` → `.github/workflows/jira-transition.yml`
 
-### Update CI configuration
+In `ci.yml`, update these two values:
 
-Edit `.github/workflows/ci.yml`:
-- Set `DDEV_PROJECT_NAME` to your DDEV project name
-- Set `BASE_URL` to your DDEV site URL
-
-### Set GitHub Secrets
-
-In your GitHub repository settings, add these secrets:
-- `JIRA_USER_EMAIL` — your Jira account email
-- `JIRA_API_TOKEN` — generate at https://id.atlassian.com/manage-profile/security/api-tokens
-- `JIRA_BASE_URL` — your Jira instance URL (e.g. `https://mycompany.atlassian.net`)
-
-## Step 4: Set Up MCP Servers
-
-The plugin requires Playwright MCP (included automatically) and Atlassian MCP for Jira. GitHub operations use the `gh` CLI.
-
-### Playwright MCP (included)
-
-No action needed — the plugin's `.mcp.json` configures this automatically.
-
-### gh CLI (required for PRs)
-
-Install the GitHub CLI and authenticate:
-```bash
-# Install: https://cli.github.com/
-gh auth login
+```yaml
+env:
+  DDEV_PROJECT_NAME: your-ddev-project-name   # from `ddev describe`
+  BASE_URL: https://your-project.ddev.site     # from `ddev describe`
 ```
-Choose "GitHub.com", "HTTPS", and authenticate via browser.
-Verify with `gh auth status`.
 
-### Atlassian MCP (required for Jira)
+`jira-transition.yml` works as-is — no edits needed.
 
-Atlassian MCP is a Claude-managed integration. To connect it:
-1. Open Claude Code settings
-2. Go to MCP Servers → Add Server
-3. Search for "Atlassian" and connect your Atlassian account
-4. Authorize access to your Jira instance
+Add three secrets in your GitHub repo (Settings → Secrets and variables → Actions):
 
-Once connected, the plugin's skills can read tickets, post comments, and transition issues automatically.
+| Secret | Value |
+|---|---|
+| `JIRA_USER_EMAIL` | Your Axelerant email |
+| `JIRA_API_TOKEN` | Generate at [id.atlassian.com/manage-profile/security/api-tokens](https://id.atlassian.com/manage-profile/security/api-tokens) |
+| `JIRA_BASE_URL` | `https://axelerant.atlassian.net` |
 
-### Verify MCP connections
+Commit and push the workflow files. CI will run on every PR, and Jira tickets will transition to Done automatically on merge.
 
-Test each MCP server works:
-- **GitHub:** Run `gh pr list` in your terminal to verify authentication
-- **Atlassian:** Ask Claude "read Jira ticket {KEY}-1" — should return the ticket
-- **Playwright:** Run `/drupal-sdlc:validate` — visual verification step should work
+---
 
-## Step 5: Verify Installation
+## You're ready
 
-1. Start a new Claude Code session in your project
-2. Type `/` and verify you see the plugin skills (e.g. `drupal-sdlc:validate`)
-3. Run `/drupal-sdlc:validate` to verify the quality checks work
-4. Try: `work on jira ticket PROJ-1` to test the full workflow
+```
+work on jira ticket KEY-X
+```
 
-## Verification Checklist
-
-- [ ] `CLAUDE.md` exists in project root with SDLC sections
-- [ ] CI workflows are in `.github/workflows/`
-- [ ] GitHub secrets are configured
-- [ ] Plugin skills appear in `/` menu
-- [ ] `/drupal-sdlc:validate` runs successfully
-- [ ] Atlassian MCP can read Jira tickets
-- [ ] gh CLI is authenticated (`gh auth status`)
+Something not working? Run `onboarding` — it diagnoses most issues automatically. Or see [Troubleshooting](troubleshooting.md).

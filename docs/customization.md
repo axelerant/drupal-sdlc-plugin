@@ -1,25 +1,72 @@
+<!-- SOURCE OF TRUTH: This file. Mirror changes to Confluence: https://axelerant.atlassian.net/wiki/spaces/AH/pages/5885722663 -->
+
 # Customization
 
-## Adding Project-Level Skills
+## Common customizations
 
-You can add project-specific skills alongside the plugin skills. Create them in your project's `.claude/skills/` directory:
+### Add more protected files
 
+Edit the "Protected Files" section in `CLAUDE.md`:
+
+```markdown
+## Protected Files — NEVER modify without explicit approval
+- web/sites/default/settings.php
+- web/sites/default/settings.ddev.php
+- web/sites/default/services.yml
+- config/sync/system.site.yml
 ```
-your-project/
-├── .claude/
-│   └── skills/
-│       └── my-custom-skill/
-│           └── SKILL.md
-└── ...
+
+The hook also always blocks `.install` files and `config_split.config_split.*` regardless of this list.
+
+### Override the quality command
+
+If auto-detection picks up the wrong command, add an override to `CLAUDE.md`:
+
+```markdown
+## Overrides
+- Quality command: `ddev exec vendor/bin/grumphp run`
 ```
 
-Project-level skills won't conflict with plugin skills — they have different namespaces.
+### Add a project-level skill
 
-## Extending Hooks
+Create `.claude/skills/my-skill/SKILL.md` in your project:
 
-### Adding custom pre-tool hooks
+```markdown
+---
+name: my-skill
+description: "What this skill does — Claude reads this to decide when to auto-trigger it."
+argument-hint: "<what the user should provide>"
+---
 
-Add hooks to your project's `.claude/settings.json`:
+# My Skill
+
+Instructions for Claude go here.
+```
+
+Project skills work alongside plugin skills — both are available in the same session.
+
+---
+
+## Advanced
+
+### Override a plugin skill
+
+Create a project-level skill with the same name. Claude picks up the project-level version first.
+
+Example: override `spec-writer` with your preferred output format by creating `.claude/skills/spec-writer/SKILL.md`.
+
+### Override a different local dev tool
+
+The plugin auto-detects from project structure (`.ddev/` → `ddev drush`, `.lando.yml` → `lando drush`). For non-standard setups, add an override to `CLAUDE.md`:
+
+```markdown
+## Overrides
+- Drush prefix: `custom-tool drush`
+```
+
+### Extend hooks
+
+Add project-specific hooks in `.claude/settings.json` — they run alongside plugin hooks:
 
 ```json
 {
@@ -30,7 +77,7 @@ Add hooks to your project's `.claude/settings.json`:
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'your-custom-hook-script'"
+            "command": "bash -c 'your-custom-check-here'"
           }
         ]
       }
@@ -39,25 +86,24 @@ Add hooks to your project's `.claude/settings.json`:
 }
 ```
 
-Project hooks run alongside plugin hooks — both will fire.
+### Add custom rules
 
-### Adding more protected files
-
-Add paths to the "Protected Files" section in `CLAUDE.md`:
+Create `.claude/rules/my-rule.md` with a paths frontmatter:
 
 ```markdown
-## Protected Files — NEVER modify without explicit approval
-- web/sites/default/settings.php
-- web/sites/default/settings.ddev.php
-- web/sites/default/services.yml
-- config/sync/system.site.yml
+---
+paths:
+  - "web/themes/custom/**"
+---
+
+# Theme Patterns
+
+Your project-specific theme conventions here.
 ```
 
-Note: The hook also always blocks `.install` files and `config_split.config_split.*` regardless of this list.
+### Override permissions
 
-## Overriding Permissions
-
-Add additional permissions to your project's `.claude/settings.json`:
+Add to your project's `.claude/settings.json` — merged with plugin permissions:
 
 ```json
 {
@@ -69,82 +115,22 @@ Add additional permissions to your project's `.claude/settings.json`:
 }
 ```
 
-Project permissions are merged with plugin permissions.
+### Customize CI workflows
 
-## Customizing the Quality Command
-
-The quality command is auto-detected from `composer.json` scripts or `grumphp.yml`. If auto-detection fails or you need a custom command, add an override to `CLAUDE.md`:
-
-```markdown
-## Overrides
-- Quality command: `ddev exec vendor/bin/grumphp run`
-```
-
-## Using a Different Local Dev Tool
-
-The plugin auto-detects your local dev tool from the project structure:
-- `.ddev/` → uses `ddev drush`
-- `.lando.yml` → uses `lando drush`
-- `.docksal/docksal.env` → uses `fin drush`
-
-If you use a non-standard setup, add an override to `CLAUDE.md`:
-
-```markdown
-## Overrides
-- Drush prefix: `custom-tool drush`
-```
-
-## Adding Custom Rules
-
-Create rule files in your project's `.claude/rules/` directory:
-
-```markdown
----
-paths:
-  - "web/themes/custom/**"
----
-
-# Custom Theme Patterns
-
-Your custom rules for theme development...
-```
-
-## Customizing CI
-
-The CI templates are starting points. Common customizations:
-
-### Adding deployment steps
+The CI templates are starting points. Common additions:
 
 ```yaml
-      - name: Deploy to staging
-        if: github.event.pull_request.merged == true
-        run: |
-          # Your deployment script
+# Add a deployment step
+- name: Deploy to staging
+  if: github.event.pull_request.merged == true
+  run: |
+    # Your deployment script
+
+# Add a custom quality tool
+- name: Custom security scan
+  run: ddev exec vendor/bin/security-checker check
+
+# Change Playwright workers
+- name: Run Playwright tests
+  run: npx playwright test --config=tests/playwright/playwright.config.ts --workers=2
 ```
-
-### Adding custom quality tools
-
-```yaml
-      - name: Custom security scan
-        run: ddev exec vendor/bin/security-checker check
-```
-
-### Changing Playwright configuration
-
-Update the Playwright test command in `ci.yml`:
-
-```yaml
-      - name: Run Playwright tests
-        run: npx playwright test --config=tests/playwright/playwright.config.ts --workers=2
-```
-
-## Disabling Skills
-
-You cannot selectively disable individual plugin skills, but you can:
-1. Not use them — simply don't invoke them
-2. Create project-level skills with the same names to override behavior
-3. Adjust the `work-on-jira-ticket` workflow by creating a project-level version
-
-## Customizing the Spec Format
-
-Create a project-level `spec-writer` skill that overrides the plugin version, with your preferred output format. Place it in `.claude/skills/spec-writer/SKILL.md`.

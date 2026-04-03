@@ -1,8 +1,30 @@
+<!-- SOURCE OF TRUTH: This file. Mirror changes to Confluence: https://axelerant.atlassian.net/wiki/spaces/AH/pages/5885853726 -->
+
 # Skills Reference
+
+Most of the time you won't invoke these directly — `work-on-jira-ticket` calls them in the right order automatically. But any skill can be used standalone.
+
+## Quick Reference
+
+| Skill | Trigger phrase | Skips spec? | Creates PR? |
+|---|---|---|---|
+| `onboarding` | `run onboarding` | — | No |
+| `work-on-jira-ticket` | `work on jira ticket KEY-X` | No | Yes |
+| `spec-writer` | `write a spec for...` | — | No |
+| `config-builder` | `add a field...` / `create a content type...` | Yes | No |
+| `module-scaffolder` | `create a module...` | Yes | No |
+| `test-writer` | `write tests for...` | Yes | No |
+| `validate` | `validate my changes` | Yes | No |
+| `code-quality-fixer` | paste linter errors | Yes | No |
+| `pr-creator` | `create a PR` | Yes | Yes |
+| `pr-reviewer` | `review PR #X` | Yes | No (posts comment) |
+| `hotfix` | `hotfix KEY-X` | Yes | Yes |
+
+---
 
 ## onboarding
 
-**Trigger:** `run plugin onboarding` or `/onboarding`
+**Trigger:** `run onboarding` or `/onboarding`
 
 **What it does:** Runs a setup checklist after installing the plugin on a new project. Checks Node.js version, gh CLI auth, MCP connectivity (Playwright, Atlassian), and auto-creates `.mcp.json` and `CLAUDE.md` plugin sections if missing.
 
@@ -126,7 +148,7 @@
 
 **Inputs:** None — reads current branch diff
 
-**Outputs:** GitHub PR (created via MCP), PR URL
+**Outputs:** GitHub PR (created via gh CLI), PR URL
 
 ---
 
