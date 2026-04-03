@@ -4,7 +4,7 @@
 
 **Trigger:** `run plugin onboarding` or `/onboarding`
 
-**What it does:** Runs a setup checklist after installing the plugin on a new project. Checks Node.js version, `GITHUB_TOKEN`, MCP connectivity (Playwright, GitHub, Atlassian), and auto-creates `.mcp.json`, `drupal-claude.yml`, and `CLAUDE.md` plugin sections if missing.
+**What it does:** Runs a setup checklist after installing the plugin on a new project. Checks Node.js version, gh CLI auth, MCP connectivity (Playwright, Atlassian), and auto-creates `.mcp.json` and `CLAUDE.md` plugin sections if missing.
 
 **Inputs:** None
 

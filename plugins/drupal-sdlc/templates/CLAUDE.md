@@ -15,8 +15,6 @@ Incomplete sections = Claude working with wrong project context = wrong branches
 
 # Project Name — Claude Code Guide
 
-Project-specific configuration is in `drupal-claude.yml`. Read it at the start of every task.
-
 ## Project Overview
 <!-- ⚠️ REQUIRED: Replace this comment with 2-3 sentences describing your project.
      Example: "Drupal 11 e-commerce platform for Acme Corp. Uses Commerce, Paragraphs,
@@ -32,7 +30,7 @@ Project-specific configuration is in `drupal-claude.yml`. Read it at the start o
 
 ## GitHub Repo
 <!-- ⚠️ REQUIRED: Fill in your GitHub details. Claude uses these to create and review PRs.
-     These must match the values in drupal-claude.yml → github.owner and github.repo. -->
+     These are auto-detected from git remote during onboarding. -->
 - Owner: <!-- e.g. my-org or my-username -->
 - Repo: <!-- e.g. my-drupal-project -->
 - URL: <!-- e.g. https://github.com/my-org/my-drupal-project -->
@@ -78,7 +76,7 @@ work on jira ticket {KEY}-X
 - config_split.config_split.*.yml
 
 ## Quality Checks
-After every change run the quality command from `drupal-claude.yml`.
+After every change run the auto-detected quality command.
 Check that all PHP, YAML, Twig, and JSON files are valid before committing.
 
 ## Config Management — ALWAYS follow this order
@@ -118,10 +116,9 @@ After raising a PR, always comment the PR URL on the Jira ticket.
 ### 9. Jira ticket transitions to Done automatically
 A GitHub Action handles the Done transition when the PR is merged. Do NOT manually transition to Done.
 
-### 10. Never use gh CLI — use GitHub MCP instead
-Always use GitHub MCP tools for creating PRs, posting reviews,
-and reading PR diffs. Never use gh pr create, gh pr diff,
-or gh issue list commands.
+### 10. Always use gh CLI for GitHub operations
+Use gh CLI (gh pr create, gh pr comment, gh pr view) for all PR operations.
+Never use GitHub MCP tools.
 
 ### 11. Never add attribution stamps
 Never add "Generated with Claude Code" or "Reviewed with Claude Code"

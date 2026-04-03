@@ -10,7 +10,6 @@ your-project/
 │   └── skills/
 │       └── my-custom-skill/
 │           └── SKILL.md
-├── drupal-claude.yml
 └── ...
 ```
 
@@ -44,14 +43,14 @@ Project hooks run alongside plugin hooks — both will fire.
 
 ### Adding more protected files
 
-Add paths to the `protected_files` list in `drupal-claude.yml`:
+Add paths to the "Protected Files" section in `CLAUDE.md`:
 
-```yaml
-protected_files:
-  - web/sites/default/settings.php
-  - web/sites/default/settings.ddev.php
-  - web/sites/default/services.yml
-  - config/sync/system.site.yml
+```markdown
+## Protected Files — NEVER modify without explicit approval
+- web/sites/default/settings.php
+- web/sites/default/settings.ddev.php
+- web/sites/default/services.yml
+- config/sync/system.site.yml
 ```
 
 Note: The hook also always blocks `.install` files and `config_split.config_split.*` regardless of this list.
@@ -74,25 +73,25 @@ Project permissions are merged with plugin permissions.
 
 ## Customizing the Quality Command
 
-Change the quality command in `drupal-claude.yml`:
+The quality command is auto-detected from `composer.json` scripts or `grumphp.yml`. If auto-detection fails or you need a custom command, add an override to `CLAUDE.md`:
 
-```yaml
-local_dev:
-  quality_command: "ddev exec vendor/bin/grumphp run"
+```markdown
+## Overrides
+- Quality command: `ddev exec vendor/bin/grumphp run`
 ```
-
-All skills read this value dynamically — no need to update individual skill files.
 
 ## Using a Different Local Dev Tool
 
-The plugin supports any local dev tool. Change the prefix:
+The plugin auto-detects your local dev tool from the project structure:
+- `.ddev/` → uses `ddev drush`
+- `.lando.yml` → uses `lando drush`
+- `.docksal/docksal.env` → uses `fin drush`
 
-```yaml
-local_dev:
-  tool: lando
-  base_url: "https://my-project.lndo.site"
-  drush_prefix: "lando drush"
-  quality_command: "lando composer run-script quality"
+If you use a non-standard setup, add an override to `CLAUDE.md`:
+
+```markdown
+## Overrides
+- Drush prefix: `custom-tool drush`
 ```
 
 ## Adding Custom Rules

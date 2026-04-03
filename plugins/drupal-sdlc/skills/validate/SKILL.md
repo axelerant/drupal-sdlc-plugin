@@ -17,9 +17,12 @@ If it exists, read it and apply any relevant learnings to this run.
 
 Also read the plugin-level learnings in the `## Iteration Log` section at the bottom of this file.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml — will use defaults"`
+## Project Environment (auto-detected)
+```
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
+```
+```
+!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
 ```
 
 ## Changed Files
@@ -37,7 +40,7 @@ From the changed files above, categorize: PHP files, YAML files, Twig files, con
 
 For each changed `.php`, `.module`, `.install`, `.inc`, `.theme`, `.test` file:
 - Run `php -l {file}` for quick syntax check
-- If all pass, run the full quality command from drupal-claude.yml
+- If all pass, run the detected quality command
 - Report any failures with the error output
 
 ### 3. Lint YAML files
@@ -103,7 +106,7 @@ If no Playwright tests exist for the affected area:
 
 If any `.php`, `.module`, or `.install` files were changed or created:
 ```bash
-ddev phpunit web/modules/custom 2>&1
+{detected_tool_prefix} phpunit web/modules/custom 2>&1
 ```
 
 If tests fail:

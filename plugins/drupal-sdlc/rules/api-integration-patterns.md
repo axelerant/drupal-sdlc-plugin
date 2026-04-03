@@ -24,7 +24,7 @@ Config Form (extends ConfigFormBase, stores API credentials)
 | API Key (header) | X-Api-Key: {key} | Drupal config |
 | API Key (query) | ?api_key={key} | Drupal config |
 
-Check `drupal-claude.yml` -> `api_integrations` for this project's specific integrations.
+Check CLAUDE.md for this project's documented API integrations.
 
 ## HTTP Client Usage
 

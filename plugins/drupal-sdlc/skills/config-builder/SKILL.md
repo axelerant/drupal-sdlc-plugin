@@ -18,9 +18,14 @@ If it exists, read it and apply any relevant learnings to this run.
 
 Also read the plugin-level learnings in the `## Iteration Log` section at the bottom of this file.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml found — ask user for entity types and drush prefix"`
+## Project Environment (auto-detected)
+```
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
+```
+
+## Existing Entity Types
+```
+!`DRUSH="drush"; if [ -d ".ddev" ]; then DRUSH="ddev drush"; elif [ -f ".lando.yml" ]; then DRUSH="lando drush"; fi; $DRUSH entity:bundles 2>/dev/null | head -30 || echo "Could not detect entity types — is the site running?"`
 ```
 
 ## Workflow
@@ -42,7 +47,7 @@ Also read the plugin-level learnings in the `## Iteration Log` section at the bo
    - `dependencies` reference correct modules and config
    - `id` follows the pattern `{entity_type}.{field_name}` (storage) or `{entity_type}.{bundle}.{field_name}` (instance)
 
-7. **Config import and export** — after generating config files, read the drush prefix from drupal-claude.yml and run:
+7. **Config import and export** — after generating config files, use the auto-detected drush prefix and run:
 ```bash
    {drush_prefix} config:import -y
    {drush_prefix} config:export -y

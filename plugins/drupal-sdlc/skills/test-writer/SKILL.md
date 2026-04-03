@@ -8,11 +8,6 @@ argument-hint: "<what to test: feature, module, or component>"
 
 Generate tests following established patterns.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null | grep -A3 'playwright' || echo "No playwright config"`
-```
-
 ## Playwright Config
 ```
 !`cat tests/playwright/playwright.config.ts 2>/dev/null | head -30 || echo "No Playwright config found at tests/playwright/playwright.config.ts"`

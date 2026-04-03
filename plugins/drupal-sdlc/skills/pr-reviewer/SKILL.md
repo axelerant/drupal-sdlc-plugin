@@ -8,20 +8,19 @@ argument-hint: "<PR number>"
 
 Review a pull request and post the findings as a comment on the PR.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml found"`
+## Project Environment (auto-detected)
+```
+!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
 ```
 
 ## Protected Files
-```yaml
-!`cat drupal-claude.yml 2>/dev/null | grep -A10 'protected_files'`
-```
+The following files are always protected (blocked by pre-tool hooks):
+- web/sites/default/settings.php
+- web/sites/default/settings.ddev.php
+- *.install files
+- config_split.config_split.*.yml
 
-## High Risk Modules
-```yaml
-!`cat drupal-claude.yml 2>/dev/null | grep -A5 'high_risk_modules'`
-```
+Check CLAUDE.md for any additional project-specific protected files or high-risk modules.
 
 ## Current Branch
 ```
@@ -109,11 +108,11 @@ If verdict is "Changes requested":
 
 **This step is mandatory. Always post the review to GitHub.**
 
-Use GitHub MCP add_issue_comment to post the complete review:
-- owner: from drupal-claude.yml `github.owner`
-- repo: from drupal-claude.yml `github.repo`
-- issue_number: the PR number
-- body: the complete review formatted in markdown below
+Use gh CLI to post the complete review as a PR comment:
+```bash
+gh pr comment {PR_NUMBER} --body "review content"
+```
+Where {PR_NUMBER} is the PR number (auto-detected from current branch if omitted).
 
 Format the comment body as:
 
@@ -156,8 +155,8 @@ After posting, tell the user:
 
 ## Hard Rules
 - Always post the review to GitHub — never skip Step 3
-- Never use event: "APPROVE" — GitHub blocks self-approval, always use add_issue_comment
+- Never use event: "APPROVE" — GitHub blocks self-approval, always post as a comment via `gh pr comment`
 - Always fix "Changes requested" findings before posting the final review
 - Never tell the user the review is done without confirming it was posted to GitHub
 - Never add attribution stamps to review comments
-- Never use gh CLI commands — always use GitHub MCP tools instead
+- Always use gh CLI for GitHub operations — never use GitHub MCP tools

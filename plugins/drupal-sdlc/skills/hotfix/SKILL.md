@@ -8,9 +8,15 @@ argument-hint: "<Jira ticket key e.g. TDP-4>"
 
 Streamlined workflow for urgent fixes. Skips spec generation for speed.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null`
+## Project Environment (auto-detected)
+```
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
+```
+```
+!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
+```
+```
+!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
 ```
 
 ## Instructions
@@ -55,7 +61,7 @@ then use transitionJiraIssue to move $ARGUMENTS to "In Progress".
 Diagnose the issue and implement the fix.
 
 After every file change:
-- Run the quality command from drupal-claude.yml
+- Run the detected quality command
 - Fix any failures before continuing
 
 For config YAML changes always run in this exact order:
@@ -87,9 +93,11 @@ NEVER proceed if any new test failures were introduced.
 
 ### Step 7 — Create PR
 
-Use GitHub MCP to create the PR.
-
-**PR title format:** `fix({KEY}-X): short description of fix`
+Push the branch and create the PR using gh CLI:
+```bash
+git push -u origin $(git branch --show-current)
+gh pr create --title "fix({KEY}-X): short description of fix" --body "PR body" --base main
+```
 
 **PR body must include:**
 - What was broken
@@ -125,4 +133,4 @@ Tell the user:
 - Never write UUID values in config YAML
 - Always post PR link back to Jira ticket
 - Never add attribution stamps to PR descriptions or Jira comments
-- Never use gh CLI commands — always use GitHub MCP tools instead
+- Always use gh CLI for GitHub operations — never use GitHub MCP tools

@@ -12,18 +12,15 @@ Spec-first, test-first Drupal development with Jira integration.
 
 ## Setup
 
-1. Copy `drupal-claude.yml` template to your project root:
-   ```
-   cp <plugin-path>/templates/drupal-claude.yml ./drupal-claude.yml
-   ```
-2. Fill in your project values (GitHub owner/repo, Jira project key, DDEV project name, etc.)
-3. Copy `CLAUDE.md` template to your project root and customize it
+1. Run `/drupal-sdlc:onboarding` — auto-detects project settings, sets up MCP, generates CLAUDE.md
+2. Authenticate `gh` CLI: `gh auth login` (if not already done)
+3. Connect Atlassian MCP for Jira integration (one-time OAuth during onboarding)
 4. Copy CI templates to `.github/workflows/`:
    ```
    cp <plugin-path>/templates/ci.yml .github/workflows/ci.yml
    cp <plugin-path>/templates/jira-transition.yml .github/workflows/jira-transition.yml
    ```
-5. Set up GitHub secrets for Jira integration:
+5. Set up GitHub secrets for Jira CI automation:
    - `JIRA_USER_EMAIL` — your Jira account email
    - `JIRA_API_TOKEN` — your Jira API token
    - `JIRA_BASE_URL` — your Jira instance URL (e.g. `https://mycompany.atlassian.net`)

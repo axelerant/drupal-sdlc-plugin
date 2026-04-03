@@ -8,9 +8,10 @@ argument-hint: "<module name and description>"
 
 Generate custom Drupal modules following established patterns.
 
-## Project Context
-
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml found — ask user for local dev tool and drush prefix"`
+## Project Environment (auto-detected)
+```
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
+```
 
 ## User's Request
 

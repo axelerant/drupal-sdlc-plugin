@@ -8,24 +8,24 @@ argument-hint: "<plain English description of what you want to build>"
 
 Turn a plain English idea into a structured, buildable Drupal spec.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml found"`
+## Project Environment (auto-detected)
+```
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
 ```
 
 ## Existing Content Types
 ```
-!`ddev drush entity:bundles --entity-type=node 2>/dev/null || echo "Run ddev start first"`
+!`DRUSH="drush"; if [ -d ".ddev" ]; then DRUSH="ddev drush"; elif [ -f ".lando.yml" ]; then DRUSH="lando drush"; fi; $DRUSH entity:bundles --entity-type=node 2>/dev/null || echo "Run local dev environment first"`
 ```
 
 ## Existing Modules
 ```
-!`ddev drush pm:list --type=module --status=enabled --no-core 2>/dev/null | head -30`
+!`DRUSH="drush"; if [ -d ".ddev" ]; then DRUSH="ddev drush"; elif [ -f ".lando.yml" ]; then DRUSH="lando drush"; fi; $DRUSH pm:list --type=module --status=enabled --no-core 2>/dev/null | head -30`
 ```
 
 ## Existing Views
 ```
-!`ddev drush views:list 2>/dev/null | head -20 || echo "No views found"`
+!`DRUSH="drush"; if [ -d ".ddev" ]; then DRUSH="ddev drush"; elif [ -f ".lando.yml" ]; then DRUSH="lando drush"; fi; $DRUSH views:list 2>/dev/null | head -20 || echo "No views found"`
 ```
 
 ## User's Idea

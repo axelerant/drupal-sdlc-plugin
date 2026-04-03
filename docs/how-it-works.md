@@ -52,7 +52,7 @@ Two hook types protect code quality:
 
 The plugin configures Playwright MCP for browser automation (visual verification, screenshot capture).
 
-GitHub and Atlassian MCP servers must be configured separately as they require authentication tokens.
+Atlassian MCP must be configured separately as it requires OAuth authentication. GitHub operations use the `gh` CLI instead of an MCP server.
 
 ## Workflow Diagram
 
@@ -84,7 +84,7 @@ Jira Ticket
                     │
                     ▼
               ┌──────────┐
-              │pr-creator │  GitHub MCP
+              │pr-creator │  gh CLI
               └─────┬────┘
                     │
                     ▼
@@ -101,8 +101,8 @@ Jira Ticket
 
 ## How Context Flows
 
-1. **drupal-claude.yml** — single source of truth for all project-specific values
-2. Skills read `drupal-claude.yml` at invocation time via shell expansion (`!`cat drupal-claude.yml``)
+1. **Runtime detection** — project values (drush prefix, quality command, GitHub owner/repo) are auto-detected from project structure and git remote
+2. **CLAUDE.md** — enriches context with project overview, entity types, protected files, and optional overrides
 3. Skills also inject live state: current branch, changed files, existing content types, enabled modules
 4. Rules activate automatically based on file path patterns
 5. Hooks fire automatically on every file edit/write

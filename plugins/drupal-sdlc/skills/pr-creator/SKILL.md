@@ -7,9 +7,12 @@ description: "Create a pull request from completed work. Generates PR title, des
 
 Generate a complete pull request from finished work.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null || echo "No drupal-claude.yml found"`
+## Project Environment (auto-detected)
+```
+!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
+```
+```
+!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
 ```
 
 ## Current Branch
@@ -30,7 +33,7 @@ Generate a complete pull request from finished work.
 ## Instructions
 
 1. Read the diff and changed files above
-2. Read drupal-claude.yml to get `github.owner`, `github.repo`, `jira.cloud_id`, and `jira.project_key`
+2. Detect GitHub owner/repo from git remote. Extract Jira key from branch name. Read Jira cloud ID from CLAUDE.md context.
 3. Extract the Jira ticket key from the current branch name
    (e.g. feat/TDP-6-category-tags → TDP-6)
 4. Generate the following:
@@ -70,13 +73,14 @@ Jira: https://{jira.cloud_id}/browse/{KEY}-X
 
 ---
 
-5. Use GitHub MCP to create the PR:
-   - owner: from drupal-claude.yml `github.owner`
-   - repo: from drupal-claude.yml `github.repo`
-   - title: feat({KEY}-X): short description
-   - body: the PR description above
-   - head: current branch
-   - base: main
+5. Push the branch and create the PR using gh CLI:
+   ```bash
+   git push -u origin $(git branch --show-current)
+   ```
+   Then create the PR:
+   ```bash
+   gh pr create --title "feat({KEY}-X): short description" --body "PR description" --base main
+   ```
 
 6. Confirm the PR URL with the user.
 
@@ -86,4 +90,4 @@ Jira: https://{jira.cloud_id}/browse/{KEY}-X
 - Always use conventional commit format with Jira key: feat({KEY}-X):
 - Never include sensitive data in PR descriptions
 - Never add attribution stamps to PR descriptions
-- Never use gh CLI commands — always use GitHub MCP tools instead
+- Always use gh CLI for GitHub operations — never use GitHub MCP tools

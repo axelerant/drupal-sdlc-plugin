@@ -16,7 +16,7 @@ paths:
 
 ## Project Entity Types
 
-Read `drupal-claude.yml` -> `entity_types` for this project's content types, taxonomies, and paragraph types.
+Run `{drush_prefix} entity:bundles` to discover this project's content types, taxonomies, and paragraph types. The drush prefix is auto-detected from the project structure (.ddev, .lando.yml, etc.).
 
 ## Critical Rules
 
@@ -34,5 +34,5 @@ Read `drupal-claude.yml` -> `entity_types` for this project's content types, tax
 
 ## Validation
 
-- CI validates via `drush config:import`. Test locally with the project's drush prefix (see `drupal-claude.yml`).
+- CI validates via `drush config:import`. Test locally with the auto-detected drush prefix.
 - After generating config, always remind the user to import and verify.

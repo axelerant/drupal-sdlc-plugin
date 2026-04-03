@@ -16,58 +16,9 @@
 /plugin install drupal-sdlc@axelerant-os/drupal-sdlc-plugin
 ```
 
-## Step 2: Configure Your Project
+## Step 2: Run Onboarding
 
-### Copy the configuration template
-
-Copy `drupal-claude.yml` from the plugin's templates directory to your project root:
-
-```bash
-cp <plugin-path>/templates/drupal-claude.yml ./drupal-claude.yml
-```
-
-### Fill in your values
-
-Edit `drupal-claude.yml` and fill in all the TODO fields:
-
-```yaml
-project:
-  name: "my-drupal-project"
-  drupal_version: 11
-  php_version: "8.3"
-
-local_dev:
-  tool: ddev
-  base_url: "https://my-project.ddev.site"
-  drush_prefix: "ddev drush"
-  quality_command: "ddev composer run-script quality"
-
-entity_types:
-  content_types: [article, page]
-  taxonomies: [tags]
-  paragraph_types: []
-
-protected_files:
-  - web/sites/default/settings.php
-  - web/sites/default/settings.ddev.php
-
-github:
-  owner: "your-org"
-  repo: "your-repo"
-
-jira:
-  cloud_id: "your-company.atlassian.net"
-  project_key: "PROJ"
-  board_url: "https://your-company.atlassian.net/jira/software/projects/PROJ/boards/1"
-```
-
-### Copy the CLAUDE.md template
-
-```bash
-cp <plugin-path>/templates/CLAUDE.md ./CLAUDE.md
-```
-
-Customize the project overview, Jira details, and GitHub details sections.
+Run `/drupal-sdlc:onboarding` — it auto-detects your project settings (drush prefix, quality command, GitHub owner/repo, entity types), sets up MCP servers, and generates CLAUDE.md sections. No configuration files to fill in manually.
 
 ## Step 3: Set Up CI
 
@@ -98,39 +49,21 @@ In your GitHub repository settings, add these secrets:
 
 ## Step 4: Set Up MCP Servers
 
-The plugin requires three MCP servers. **Playwright is included automatically.** GitHub and Atlassian must be configured by each user since they require personal auth tokens.
+The plugin requires Playwright MCP (included automatically) and Atlassian MCP for Jira. GitHub operations use the `gh` CLI.
 
 ### Playwright MCP (included)
 
 No action needed — the plugin's `.mcp.json` configures this automatically.
 
-### GitHub MCP (required for PRs)
+### gh CLI (required for PRs)
 
-Add to your Claude Code MCP settings (or project `.mcp.json`):
-
-```json
-{
-  "mcpServers": {
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {
-        "GITHUB_PERSONAL_ACCESS_TOKEN": "<your-github-token>"
-      }
-    }
-  }
-}
+Install the GitHub CLI and authenticate:
+```bash
+# Install: https://cli.github.com/
+gh auth login
 ```
-
-**To get a GitHub token:**
-1. Go to https://github.com/settings/tokens
-2. Generate a new token (classic) with `repo` scope
-3. Set it as the `GITHUB_PERSONAL_ACCESS_TOKEN` value above
-
-Alternatively, set `GITHUB_TOKEN_JIRA` as an environment variable and reference it:
-```json
-"GITHUB_PERSONAL_ACCESS_TOKEN": "${GITHUB_TOKEN_JIRA}"
-```
+Choose "GitHub.com", "HTTPS", and authenticate via browser.
+Verify with `gh auth status`.
 
 ### Atlassian MCP (required for Jira)
 
@@ -145,7 +78,7 @@ Once connected, the plugin's skills can read tickets, post comments, and transit
 ### Verify MCP connections
 
 Test each MCP server works:
-- **GitHub:** Ask Claude "list open PRs on {owner}/{repo}" — should return results
+- **GitHub:** Run `gh pr list` in your terminal to verify authentication
 - **Atlassian:** Ask Claude "read Jira ticket {KEY}-1" — should return the ticket
 - **Playwright:** Run `/drupal-sdlc:validate` — visual verification step should work
 
@@ -158,11 +91,10 @@ Test each MCP server works:
 
 ## Verification Checklist
 
-- [ ] `drupal-claude.yml` exists in project root with all values filled
-- [ ] `CLAUDE.md` exists in project root
+- [ ] `CLAUDE.md` exists in project root with SDLC sections
 - [ ] CI workflows are in `.github/workflows/`
 - [ ] GitHub secrets are configured
 - [ ] Plugin skills appear in `/` menu
 - [ ] `/drupal-sdlc:validate` runs successfully
 - [ ] Atlassian MCP can read Jira tickets
-- [ ] GitHub MCP can create PRs
+- [ ] gh CLI is authenticated (`gh auth status`)

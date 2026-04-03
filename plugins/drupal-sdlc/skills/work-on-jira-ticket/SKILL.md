@@ -8,32 +8,27 @@ argument-hint: "<Jira ticket key e.g. TDP-4>"
 
 Run the complete AI-native SDLC loop for a Jira ticket.
 
-## Project Context
-```yaml
-!`cat drupal-claude.yml 2>/dev/null`
+## Project Environment (auto-detected)
 ```
-
-## Project Config Values
+!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
 ```
-!`cat drupal-claude.yml 2>/dev/null | grep -E '(owner|repo|cloud_id|project_key|board_url|drush_prefix|quality_command|base_url):' || echo "drupal-claude.yml not found"`
+```
+!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
+```
+```
+!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
+```
+```
+!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
 ```
 
 ## Instructions
 
 **Preflight check — run before Step 1:**
 
-Check if `drupal-claude.yml` exists:
-```bash
-test -f drupal-claude.yml && echo "EXISTS" || echo "MISSING"
-```
-
-If MISSING: STOP immediately. Do not proceed. Tell the user:
-> `drupal-claude.yml` not found. This file is required — it tells the plugin your GitHub repo, Jira project key, and DDEV config.
->
-> Run `/onboarding` first to create and configure it. Then come back and run this command again.
-
-If EXISTS but `github.owner` or `jira.project_key` are empty placeholders: STOP and say:
-> `drupal-claude.yml` exists but has unfilled fields. Open it and fill in all the TODO values, then re-run this command.
+1. Verify gh CLI: `gh auth status` — if not authenticated, STOP and tell user to run `gh auth login`
+2. Verify Jira cloud ID is in CLAUDE.md: `grep "Jira cloud ID" CLAUDE.md` — if missing, STOP and tell user to run `/drupal-sdlc:onboarding`
+3. Extract project_key from $ARGUMENTS: e.g., TDP-4 → TDP
 
 ## Iteration Log Check
 
@@ -51,18 +46,18 @@ You are running a complete autonomous SDLC loop driven by a Jira ticket.
 Follow every step in order. Do not skip steps.
 Do not move to the next step without completing the current one fully.
 
-Read `drupal-claude.yml` to get all project-specific values:
-- GitHub owner/repo from `github.owner` and `github.repo`
-- Jira cloud ID from `jira.cloud_id`
-- Jira project key from `jira.project_key`
-- Drush prefix from `local_dev.drush_prefix`
-- Quality command from `local_dev.quality_command`
+Use the runtime-detected values from the Project Environment section above:
+- GitHub owner/repo from git remote
+- Jira cloud ID from CLAUDE.md (written there by onboarding)
+- Jira project key extracted from $ARGUMENTS (e.g., TDP-4 → TDP)
+- Drush prefix auto-detected from project structure
+- Quality command auto-detected from composer.json
 
 ---
 
 ### Step 1 — Read the Jira ticket
 
-Use Atlassian MCP getJiraIssue to read ticket $ARGUMENTS from the Jira cloud ID in drupal-claude.yml.
+Use Atlassian MCP getJiraIssue to read ticket $ARGUMENTS from the cached Jira cloud ID.
 
 Also read:
 - Parent epic if exists — for broader context
@@ -171,7 +166,7 @@ Use the appropriate skills based on what the spec requires:
 - Mix of config + code → use both skills in sequence
 
 After every file change:
-- Run the quality command from drupal-claude.yml
+- Run the detected quality command
 - Fix any failures before continuing
 
 For config YAML changes always run in this exact order:
@@ -229,7 +224,7 @@ NEVER proceed to Step 9 if any new test failures were introduced.
 ### Step 9 — Raise PR
 
 Use pr-creator skill to generate the PR content.
-Use GitHub MCP to create the PR on {github.owner}/{github.repo} from drupal-claude.yml.
+Use pr-creator skill to push and create the PR via gh CLI.
 
 **PR title format:** `feat({KEY}-X): short description`
 
@@ -254,7 +249,7 @@ The skill will:
 3. Fix any blocking issues found in the codebase
 4. Commit and push fixes if needed
 5. Re-run quality checks and tests after any fixes
-6. Post the complete review as a comment on the PR via GitHub MCP
+6. Post the complete review as a comment on the PR via gh CLI
 7. Confirm the review comment URL
 
 Do not proceed to Step 11 until the review comment is confirmed posted.
@@ -328,7 +323,7 @@ When the user says the PR has been merged:
 - Always post PR link back to Jira ticket (Step 11)
 - If blocked by something requiring human input — stop and ask clearly
 - Never add attribution stamps to PR descriptions, review comments, or Jira comments
-- Never use gh CLI commands — always use GitHub MCP tools instead
+- Always use gh CLI for GitHub operations — never use GitHub MCP tools
 - On any step failure: post error context to Jira, present error to user, do NOT proceed
 
 ## Iteration Log

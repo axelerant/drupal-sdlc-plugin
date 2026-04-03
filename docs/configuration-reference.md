@@ -1,109 +1,72 @@
 # Configuration Reference
 
-All project-specific configuration lives in `drupal-claude.yml` at the project root. This is the only file teams need to edit to configure the plugin.
+All project-specific values are **auto-detected at runtime**. No configuration file is needed — the plugin discovers your project setup automatically.
 
-## Full Schema
+## Runtime Detection
 
-```yaml
-project:
-  name: ""                    # Project name (used in commit messages and PR references)
-  drupal_version: 11          # Drupal major version (10 or 11)
-  php_version: "8.3"          # PHP version
+### Drush Prefix
 
-local_dev:
-  tool: ddev                  # Local dev tool: ddev | lando | docksal
-  base_url: ""                # Local site URL (e.g. "https://my-project.ddev.site")
-  drush_prefix: "ddev drush"  # Command prefix for drush (e.g. "ddev drush", "lando drush")
-  quality_command: ""         # Full command to run quality checks (e.g. "ddev composer run-script quality")
+| Project Structure | Detected Prefix |
+|---|---|
+| `.ddev/` directory exists | `ddev drush` |
+| `.lando.yml` exists | `lando drush` |
+| `.docksal/docksal.env` exists | `fin drush` |
+| None of the above | `drush` |
 
-entity_types:
-  content_types: []           # List of content type machine names
-  taxonomies: []              # List of taxonomy vocabulary machine names
-  paragraph_types: []         # List of paragraph type machine names
+### Quality Command
 
-protected_files: []           # File paths that should never be modified without approval
+| Indicator | Detected Command |
+|---|---|
+| `composer.json` has `scripts.quality` | `{tool} composer run-script quality` |
+| `grumphp.yml` or `grumphp.yml.dist` exists | `{tool} exec vendor/bin/grumphp run` |
+| Neither found | Not detected — user will be warned |
 
-high_risk_modules: []         # Module names that need extra review when modified
+Where `{tool}` is `ddev`, `lando`, or empty based on the local dev tool detection above.
 
-api_integrations: []          # External API names this project connects to
+### GitHub Owner/Repo
 
-config_splits: []             # Config split environment names (e.g. [dev, stage, prod])
+Auto-detected from `git remote get-url origin`. Parses both HTTPS and SSH remote URLs:
+- `https://github.com/my-org/my-repo.git` → owner: `my-org`, repo: `my-repo`
+- `git@github.com:my-org/my-repo.git` → owner: `my-org`, repo: `my-repo`
 
-playwright:
-  test_dir: "tests/playwright"       # Path to Playwright test directory
-  base_url_env_var: "BASE_URL"       # Environment variable name for base URL
+### Jira Cloud ID
 
-github:
-  owner: ""                   # GitHub organization or username
-  repo: ""                    # GitHub repository name
+Written into `CLAUDE.md` during onboarding (under `## Drupal SDLC Plugin Configuration`). Since CLAUDE.md is committed to git and loaded automatically every session, the cloud ID is available to all skills without any file reads or per-user setup.
 
-jira:
-  cloud_id: ""                # Jira cloud ID (e.g. "mycompany.atlassian.net")
-  project_key: ""             # Jira project key (e.g. "TDP", "PROJ")
-  board_url: ""               # Full Jira board URL
+### Jira Project Key
+
+Extracted from the ticket key argument (e.g., `TDP-4` → `TDP`) or from the current branch name (e.g., `feat/TDP-4-add-blog` → `TDP`). No configuration needed.
+
+## CLAUDE.md — Optional Context
+
+The following information is optional and lives in `CLAUDE.md` as plain text sections. The onboarding skill auto-generates these during first setup:
+
+| Section | Purpose | How to customize |
+|---|---|---|
+| Project Overview | Project description for context | Edit the section in CLAUDE.md |
+| Jira Project | Jira project name, key, site | Auto-generated during onboarding |
+| GitHub Repo | Owner, repo, URL | Auto-detected from git remote |
+| Protected Files | Files that should never be modified | Edit the list in CLAUDE.md |
+| Entity Types | Content types, taxonomies, paragraphs | Auto-detected via drush during onboarding |
+| API Integrations | External APIs the project connects to | Add manually to CLAUDE.md if needed |
+| High-Risk Modules | Modules needing extra review | Add manually to CLAUDE.md if needed |
+
+## Per-User Local Files
+
+| File | Purpose | Created by |
+|---|---|---|
+| `.claude/settings.local.json` | `enableAllProjectMcpServers: true` | Onboarding |
+
+These files are gitignored and must be set up by each developer via `/drupal-sdlc:onboarding`.
+
+## Overriding Detection
+
+If auto-detection produces wrong results (e.g., non-standard project structure), add overrides to CLAUDE.md:
+
+```markdown
+## Overrides
+- Drush prefix: `custom-tool drush`
+- Quality command: `custom-tool exec vendor/bin/grumphp run`
 ```
 
-## Field-by-Field Documentation
-
-### project
-
-| Field | Required | Description |
-|---|---|---|
-| `name` | Yes | Used in branch names and PR context |
-| `drupal_version` | Yes | Affects module scaffolding templates (^10 vs ^11) |
-| `php_version` | No | Informational, used in CI setup |
-
-### local_dev
-
-| Field | Required | Description |
-|---|---|---|
-| `tool` | Yes | Determines command prefixes and environment assumptions |
-| `base_url` | Yes | Used for Playwright tests and visual verification |
-| `drush_prefix` | Yes | Prepended to all drush commands (e.g. config:import, config:export) |
-| `quality_command` | Yes | Full command run after every code change |
-
-### entity_types
-
-| Field | Required | Description |
-|---|---|---|
-| `content_types` | No | Helps spec-writer and config-builder know what exists |
-| `taxonomies` | No | Same as above |
-| `paragraph_types` | No | Enables paragraph-aware config generation |
-
-### protected_files
-
-List of file paths that the pre-tool hook will block from editing. Default includes `settings.php` and `settings.ddev.php`. The hook also blocks `.install` files and `config_split.config_split.*` files regardless of this list.
-
-### high_risk_modules
-
-Module names listed here trigger a "High" risk score in pr-reviewer when modified.
-
-### api_integrations
-
-List of external API names. Helps spec-writer and module-scaffolder generate appropriate integration patterns.
-
-### config_splits
-
-Environment names for config splits. When set, config-builder will mention split-aware placement to the user.
-
-### playwright
-
-| Field | Required | Description |
-|---|---|---|
-| `test_dir` | Yes | Path to Playwright test directory relative to project root |
-| `base_url_env_var` | Yes | Environment variable name used in Playwright config and CI |
-
-### github
-
-| Field | Required | Description |
-|---|---|---|
-| `owner` | Yes | Used by pr-creator and pr-reviewer to create PRs via GitHub MCP |
-| `repo` | Yes | Same as above |
-
-### jira
-
-| Field | Required | Description |
-|---|---|---|
-| `cloud_id` | Yes | Used by all Jira MCP calls for authentication |
-| `project_key` | Yes | Used in branch naming, PR titles, and Jira queries |
-| `board_url` | No | Informational, included in spec comments |
+Skills read CLAUDE.md at the start of every session and will respect explicit overrides.
