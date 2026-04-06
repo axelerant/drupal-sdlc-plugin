@@ -8,16 +8,14 @@ argument-hint: "<Jira ticket key e.g. TDP-4>"
 
 Streamlined workflow for urgent fixes. Skips spec generation for speed.
 
-## Project Environment (auto-detected)
-```
-!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
-```
-```
-!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
-```
-```
-!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
-```
+## Project Environment
+
+Read all runtime values from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session):
+- `drush_prefix` — e.g. `ddev drush` or `drush`
+- `quality_command` — e.g. `ddev composer run-script quality`
+- `jira_cloud_id` — from the **Jira cloud ID:** line
+
+If any value is missing from CLAUDE.md, run `/drupal-sdlc:onboarding` before continuing.
 
 ## Instructions
 
@@ -83,7 +81,11 @@ If anything fails — fix it, re-run validation. Repeat until clean.
 Run existing Playwright and PHPUnit tests to ensure no regressions.
 If needed, add a regression test for the specific bug being fixed.
 
+Run the regression/feature test first (fast), then the full suite:
 ```bash
+# Scoped — run the test file for the affected area first
+cd tests/playwright && npx playwright test {affected-test-file} --reporter=list 2>&1
+# Full suite — confirm no regressions
 cd tests/playwright && npx playwright test --reporter=list 2>&1
 ```
 

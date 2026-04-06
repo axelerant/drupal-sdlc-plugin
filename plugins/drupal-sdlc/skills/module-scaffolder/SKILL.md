@@ -8,10 +8,9 @@ argument-hint: "<module name and description>"
 
 Generate custom Drupal modules following established patterns.
 
-## Project Environment (auto-detected)
-```
-!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
-```
+## Project Environment
+
+Read `drush_prefix` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
 
 ## User's Request
 

@@ -12,10 +12,9 @@ Fix PHPStan, PHPCS, twigcs, and yamllint violations in Drupal custom modules.
 
 !`cat grumphp.yml.dist 2>/dev/null || cat grumphp.yml 2>/dev/null || echo "No GrumPHP config found"`
 
-## Project Quality Command (auto-detected)
-```
-!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
-```
+## Project Quality Command
+
+Read `quality_command` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
 
 ## Errors to fix
 

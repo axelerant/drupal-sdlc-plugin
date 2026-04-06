@@ -8,10 +8,9 @@ argument-hint: "<PR number>"
 
 Review a pull request and post the findings as a comment on the PR.
 
-## Project Environment (auto-detected)
-```
-!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
-```
+## Project Environment
+
+Read `github_owner` and `github_repo` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
 
 ## Protected Files
 The following files are always protected (blocked by pre-tool hooks):
@@ -27,10 +26,22 @@ Check CLAUDE.md for any additional project-specific protected files or high-risk
 !`git branch --show-current 2>/dev/null`
 ```
 
-## PR Diff
+## PR Diff Stats
 ```
-!`git diff main 2>/dev/null`
+!`git diff --stat main 2>/dev/null`
 ```
+
+## PR Diff — PHP and high-risk files
+```
+!`git diff main -- '*.php' '*.module' '*.install' '*.theme' '*.inc' 2>/dev/null`
+```
+
+## PR Diff — Config and YAML (capped at 300 lines)
+```
+!`git diff main -- '*.yml' 2>/dev/null | head -300`
+```
+
+> To review any file in full: `git diff main -- path/to/file`
 
 ## Instructions
 

@@ -7,13 +7,9 @@ description: "Create a pull request from completed work. Generates PR title, des
 
 Generate a complete pull request from finished work.
 
-## Project Environment (auto-detected)
-```
-!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
-```
-```
-!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
-```
+## Project Environment
+
+Read `github_owner`, `github_repo`, and `jira_cloud_id` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
 
 ## Current Branch
 ```
@@ -25,9 +21,14 @@ Generate a complete pull request from finished work.
 !`git diff --name-only main 2>/dev/null || git diff --name-only HEAD~1`
 ```
 
-## Full Diff
+## Diff Stats
 ```
-!`git diff main 2>/dev/null || git diff HEAD~1`
+!`git diff --stat main 2>/dev/null || git diff --stat HEAD~1`
+```
+
+## Full Diff (capped at 500 lines — read specific files directly if more detail needed)
+```
+!`git diff main 2>/dev/null | head -500 || git diff HEAD~1 | head -500`
 ```
 
 ## Instructions

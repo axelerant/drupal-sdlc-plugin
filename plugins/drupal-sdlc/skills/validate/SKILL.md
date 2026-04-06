@@ -17,13 +17,9 @@ If it exists, read it and apply any relevant learnings to this run.
 
 Also read the plugin-level learnings in the `## Iteration Log` section at the bottom of this file.
 
-## Project Environment (auto-detected)
-```
-!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
-```
-```
-!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
-```
+## Project Environment
+
+Read `drush_prefix` and `quality_command` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
 
 ## Changed Files
 ```
@@ -61,7 +57,11 @@ If any files in `config/sync/`, `config/install/`, or `config/split/` were chang
 
 After config:import, verify the config round-trips cleanly:
 - Run: `{drush_prefix} config:export -y`
-- Run: `git diff --exit-code config/sync/`
+- Scope the diff to only the config files changed in this feature (from Step 1's categorisation):
+  ```bash
+  CHANGED=$(git diff --name-only HEAD -- config/sync/ config/install/ 2>/dev/null | head -20 | tr '\n' ' ')
+  [ -n "$CHANGED" ] && git diff --exit-code -- $CHANGED || git diff --exit-code config/sync/
+  ```
 - If diff exists: **WARNING** — committed config doesn't match what Drupal exports. This means the hand-written config differs from what Drupal produces. The exported version is authoritative — commit it instead.
 
 ### 6. Visual verification (if UI-affecting changes)
@@ -85,15 +85,25 @@ Types of changes that need visual verification:
 ### 7. Run Playwright tests
 
 **Always run this step if any Playwright tests exist.**
+
+**Step 7a — Feature-scoped tests (fast pass):**
+From the spec's AC table or the changed files in Step 1, identify which test files cover the current feature. Run only those:
+```bash
+cd tests/playwright && npx playwright test {feature-specific-test-files} --reporter=list 2>&1
+```
+If no specific files can be identified, proceed to Step 7b directly.
+
+**Step 7b — Full suite (only when called from `work-on-jira-ticket` Step 8, i.e. pre-PR gate):**
 ```bash
 cd tests/playwright && npx playwright test --reporter=list 2>&1
 ```
+When running `validate` standalone (not as part of `work-on-jira-ticket`), skip Step 7b — the full suite runs at Step 8 in the ticket workflow.
 
-If tests fail:
+If tests fail at either step:
 - Read the full failure output carefully
 - Identify root cause — is it a code issue, config issue, or test issue?
 - Fix the underlying problem in the codebase or config
-- Re-run the full Playwright suite
+- Re-run only the failing test file(s) first to confirm the fix, then re-run the scoped set
 - Repeat until ALL tests pass
 - Never proceed to PR creation if any Playwright test is failing
 

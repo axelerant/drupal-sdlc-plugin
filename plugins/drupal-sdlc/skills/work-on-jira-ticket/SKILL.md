@@ -8,19 +8,15 @@ argument-hint: "<Jira ticket key e.g. TDP-4>"
 
 Run the complete AI-native SDLC loop for a Jira ticket.
 
-## Project Environment (auto-detected)
-```
-!`if [ -d ".ddev" ]; then echo "drush_prefix: ddev drush"; elif [ -f ".lando.yml" ]; then echo "drush_prefix: lando drush"; elif [ -f ".docksal/docksal.env" ]; then echo "drush_prefix: fin drush"; else echo "drush_prefix: drush"; fi`
-```
-```
-!`P=""; if [ -d ".ddev" ]; then P="ddev"; elif [ -f ".lando.yml" ]; then P="lando"; fi; if grep -q '"quality"' composer.json 2>/dev/null; then echo "quality_command: $P composer run-script quality"; elif [ -f "grumphp.yml" ] || [ -f "grumphp.yml.dist" ]; then echo "quality_command: $P exec vendor/bin/grumphp run"; else echo "quality_command: not detected"; fi`
-```
-```
-!`git remote get-url origin 2>/dev/null | sed 's|.*github\.com[:/]\([^/]*\)/\([^.]*\).*|github_owner: \1\ngithub_repo: \2|'`
-```
-```
-!`grep "Jira cloud ID" CLAUDE.md 2>/dev/null || echo "Jira cloud ID not found in CLAUDE.md — run /drupal-sdlc:onboarding"`
-```
+## Project Environment
+
+Read all runtime values from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session):
+- `drush_prefix` — e.g. `ddev drush` or `drush`
+- `quality_command` — e.g. `ddev composer run-script quality`
+- `github_owner` and `github_repo` — from the **GitHub:** line
+- `jira_cloud_id` — from the **Jira cloud ID:** line
+
+If any value is missing from CLAUDE.md, run `/drupal-sdlc:onboarding` before continuing.
 
 ## Instructions
 
@@ -192,9 +188,11 @@ If anything fails — fix it, re-run validation. Repeat until clean.
 
 ---
 
-### Step 8 — Run ALL tests
+### Step 8 — Run ALL tests (pre-PR gate — full suite)
 
-**Playwright tests:**
+This step is the full-suite gate before raising a PR. Unlike the `validate` skill (which runs scoped tests), this always runs everything.
+
+**Playwright tests — full suite:**
 ```bash
 cd tests/playwright && npx playwright test --reporter=list 2>&1
 ```
