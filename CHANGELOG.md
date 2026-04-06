@@ -1,5 +1,10 @@
 # Changelog
 
+## [1.1.3] - 2026-04-07
+
+### Fixed
+- `spec-writer`: Replace brace grouping `{ ... }` with subshell `( ... )` in context-cache shell command — brace grouping was blocked by the PostToolUse hook
+
 ## [1.1.2] - 2026-04-07
 
 ### Changed
