@@ -67,7 +67,9 @@ Most of the time you won't invoke these directly — `work-on-jira-ticket` calls
 
 **Outputs:** Structured spec with: intent, implementation plan, numbered ACs with test mapping, file list, risk level
 
-**Key feature:** Names specific Drupal constructs — content types, field names, views, blocks, permissions
+**Key features:**
+- Names specific Drupal constructs — content types, field names, views, blocks, permissions
+- Project context (content types, enabled modules, views) cached for 24h in `.claude/context-cache.md` — delete to force a refresh
 
 ---
 
@@ -124,7 +126,9 @@ Most of the time you won't invoke these directly — `work-on-jira-ticket` calls
 
 **Outputs:** Validation checklist with pass/fail for each check, screenshots
 
-**Key feature:** Config round-trip check — verifies that config:export produces identical output to committed config
+**Key features:**
+- Config round-trip check — diff scoped to only the config files changed in the current feature
+- Two-tier Playwright: Step 7a runs feature-scoped tests (fast); Step 7b runs the full suite but only when called as the pre-PR gate from `work-on-jira-ticket` — standalone `/validate` skips the full suite
 
 ---
 
@@ -165,6 +169,7 @@ Most of the time you won't invoke these directly — `work-on-jira-ticket` calls
 **Key features:**
 - Security checklist (SQL injection, XSS, hardcoded credentials, route permissions, etc.)
 - AC coverage matrix — maps spec ACs to actual tests
+- Diff loaded in focused sections: stats first, then PHP/high-risk files in full, then YAML capped at 300 lines
 
 ---
 

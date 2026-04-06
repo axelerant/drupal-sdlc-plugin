@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.1.2] - 2026-04-07
+
+### Changed
+- All skills now read runtime values (`drush_prefix`, `quality_command`, `github_owner`, `github_repo`, `jira_cloud_id`) from CLAUDE.md instead of auto-detecting via shell commands on every invocation — reduces token usage and speeds up skill startup
+- `validate`: Config round-trip diff now scoped to only the config files changed in the current feature (not the full `config/sync/` directory)
+- `validate`: Playwright step split into Step 7a (feature-scoped fast pass) and Step 7b (full suite — only runs when called as the pre-PR gate from `work-on-jira-ticket`)
+- `spec-writer`: Existing project context (content types, modules, views) cached for 24h in `.claude/context-cache.md` instead of querying Drush on every invocation
+- `pr-reviewer`: PR diff split into stats + PHP/high-risk files + YAML (capped at 300 lines) instead of loading the full diff at once
+- `pr-creator`: Full diff capped at 500 lines
+
 ## [1.1.1] - 2026-04-03
 
 ### Fixed

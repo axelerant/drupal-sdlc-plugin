@@ -115,9 +115,9 @@ Jira Ticket
 
 ## How Context Flows
 
-1. **Runtime detection** — project values (drush prefix, quality command, GitHub owner/repo) are auto-detected from project structure and git remote
-2. **CLAUDE.md** — enriches context with project overview, entity types, protected files, and optional overrides
-3. Skills also inject live state: current branch, changed files, existing content types, enabled modules
+1. **CLAUDE.md** — the primary source of runtime values (`drush_prefix`, `quality_command`, `github_owner`, `github_repo`, `jira_cloud_id`), populated once by onboarding. Also enriches context with project overview, entity types, and protected files
+2. Skills inject live state on demand: current branch, changed files, Playwright test results
+3. **`spec-writer`** caches project context (content types, enabled modules, views) in `.claude/context-cache.md` for 24h — delete to force a refresh
 4. Rules activate automatically based on file path patterns
 5. Hooks fire automatically on every file edit/write
 
