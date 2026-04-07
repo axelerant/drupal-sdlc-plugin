@@ -265,22 +265,6 @@ Project values are auto-detected at runtime. No configuration file needed.
 - **Drush prefix:** `{detected_drush_prefix}` (auto-detected from project structure)
 - **Quality command:** `{detected_quality_command}` (auto-detected from composer.json)
 
-## Drupal SDLC Workflow — Follow This Every Time
-1. Read the Jira ticket using Atlassian MCP
-2. Use the spec-writer skill to generate the implementation plan
-3. Post the spec as a comment on the Jira ticket
-4. Transition the ticket to In Progress
-5. Switch to main and pull latest: `git checkout main && git pull origin main`
-6. Create a branch: feat/{TICKET_KEY}-short-description
-7. Build using config-builder and/or module-scaffolder skills
-8. Run the validate skill after every change
-9. Use test-writer to generate and run tests
-10. Use pr-creator to raise the PR
-11. Use pr-reviewer to review and post review comment on PR
-12. Post PR link back to Jira ticket
-13. Notify user — ready for final review and merge
-14. After merge — GitHub Action automatically transitions Jira ticket to Done
-
 ## Trigger Command
 To start the full workflow:
 ```
@@ -316,8 +300,6 @@ Always commit post-export files — never hand-written config YAML.
 6. **CKEditor body field** — use page.getByRole('textbox', { name: 'Rich Text Editor' }), never #edit-body-0-value.
 7. **Always post PR link back to Jira** after raising a PR.
 8. **Jira Done transition is automatic** — GitHub Action handles it on merge. Do NOT manually transition.
-9. **Always use gh CLI** for GitHub operations — never use GitHub MCP tools.
-10. **Never add attribution stamps** — no "Generated with Claude Code" in PRs, reviews, or Jira comments.
 ```
 
 Replace all `{detected_*}` placeholders with actual values from Check 6. APPEND to the existing file — do not overwrite.

@@ -169,5 +169,3 @@ After posting, tell the user:
 - Never use event: "APPROVE" — GitHub blocks self-approval, always post as a comment via `gh pr comment`
 - Always fix "Changes requested" findings before posting the final review
 - Never tell the user the review is done without confirming it was posted to GitHub
-- Never add attribution stamps to review comments
-- Always use gh CLI for GitHub operations — never use GitHub MCP tools

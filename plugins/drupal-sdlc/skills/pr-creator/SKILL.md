@@ -90,5 +90,3 @@ Jira: https://{jira.cloud_id}/browse/{KEY}-X
 - Never raise a PR without tests existing or a documented manual test plan
 - Always use conventional commit format with Jira key: feat({KEY}-X):
 - Never include sensitive data in PR descriptions
-- Never add attribution stamps to PR descriptions
-- Always use gh CLI for GitHub operations — never use GitHub MCP tools

@@ -35,22 +35,6 @@ Incomplete sections = Claude working with wrong project context = wrong branches
 - Repo: <!-- e.g. my-drupal-project -->
 - URL: <!-- e.g. https://github.com/my-org/my-drupal-project -->
 
-## Workflow — Follow This Every Time
-1. Read the Jira ticket using Atlassian MCP
-2. Use the spec-writer skill to generate the implementation plan
-3. Post the spec as a comment on the Jira ticket
-4. Transition the ticket to In Progress
-5. Switch to main and pull latest: `git checkout main && git pull origin main`
-6. Create a branch: feat/{KEY}-X-short-description
-7. Build using config-builder and/or module-scaffolder skills
-8. Run the validate skill after every change
-9. Use test-writer to generate and run tests
-10. Use pr-creator to raise the PR
-11. Use pr-reviewer to review and post review comment on PR
-12. Post PR link back to Jira ticket
-13. Notify user — ready for final review and merge
-14. After merge — GitHub Action automatically transitions Jira ticket to Done
-
 ## Trigger Command
 To work on a Jira ticket type:
 work on jira ticket {KEY}-X
@@ -116,10 +100,3 @@ After raising a PR, always comment the PR URL on the Jira ticket.
 ### 9. Jira ticket transitions to Done automatically
 A GitHub Action handles the Done transition when the PR is merged. Do NOT manually transition to Done.
 
-### 10. Always use gh CLI for GitHub operations
-Use gh CLI (gh pr create, gh pr comment, gh pr view) for all PR operations.
-Never use GitHub MCP tools.
-
-### 11. Never add attribution stamps
-Never add "Generated with Claude Code" or "Reviewed with Claude Code"
-or any similar stamps to PR descriptions, review comments, or Jira comments.

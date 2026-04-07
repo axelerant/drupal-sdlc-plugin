@@ -134,5 +134,3 @@ Tell the user:
 - Never modify protected files without explicit user approval
 - Never write UUID values in config YAML
 - Always post PR link back to Jira ticket
-- Never add attribution stamps to PR descriptions or Jira comments
-- Always use gh CLI for GitHub operations — never use GitHub MCP tools

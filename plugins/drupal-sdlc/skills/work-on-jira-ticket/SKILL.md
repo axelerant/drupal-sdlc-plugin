@@ -320,8 +320,6 @@ When the user says the PR has been merged:
 - Always save screenshots to tests/playwright/test-results/screenshots/
 - Always post PR link back to Jira ticket (Step 11)
 - If blocked by something requiring human input — stop and ask clearly
-- Never add attribution stamps to PR descriptions, review comments, or Jira comments
-- Always use gh CLI for GitHub operations — never use GitHub MCP tools
 - On any step failure: post error context to Jira, present error to user, do NOT proceed
 
 ## Iteration Log
