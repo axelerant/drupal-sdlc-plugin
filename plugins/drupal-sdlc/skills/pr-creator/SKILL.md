@@ -9,7 +9,7 @@ Generate a complete pull request from finished work.
 
 ## Project Environment
 
-Read `github_owner`, `github_repo`, and `jira_cloud_id` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
+See [project-environment.md](../_shared/project-environment.md) for `github_owner`, `github_repo`, `jira_cloud_id`.
 
 ## Current Branch
 ```
@@ -26,7 +26,7 @@ Read `github_owner`, `github_repo`, and `jira_cloud_id` from the **Drupal SDLC P
 !`git diff --stat main 2>/dev/null || git diff --stat HEAD~1`
 ```
 
-## Full Diff (capped at 500 lines — read specific files directly if more detail needed)
+## Full Diff (capped at 500 lines)
 ```
 !`git diff main 2>/dev/null | head -500 || git diff HEAD~1 | head -500`
 ```
@@ -34,59 +34,46 @@ Read `github_owner`, `github_repo`, and `jira_cloud_id` from the **Drupal SDLC P
 ## Instructions
 
 1. Read the diff and changed files above
-2. Detect GitHub owner/repo from git remote. Extract Jira key from branch name. Read Jira cloud ID from CLAUDE.md context.
-3. Extract the Jira ticket key from the current branch name
-   (e.g. feat/TDP-6-category-tags → TDP-6)
-4. Generate the following:
+2. Detect GitHub owner/repo from git remote. Extract Jira key from branch name (e.g. feat/TDP-6-tags → TDP-6). Read Jira cloud ID from CLAUDE.md.
+3. Generate:
 
----
+**PR Title:** `feat({KEY}-X): short description`
 
-**PR Title:**
-Use conventional commit format with Jira key: `feat({KEY}-X): short description`
+**PR Body:**
 
-**PR Description:**
-
+```
 ## What this PR does
-2-3 sentences explaining the change in plain English.
+2-3 sentences.
 
 ## Why
-Why this change was needed — reference the Jira ticket.
+Reference Jira ticket.
 
 ## Changes
-List every file created or modified with one line explaining why:
-- `path/to/file.yml` — reason
-- `path/to/file.php` — reason
+- `path/to/file` — reason
 
 ## Test Plan
-How to manually verify this works:
-1. Step by step instructions
-2. What to look for
+Manual verification steps.
 
 ## Automated Tests
-- Which Playwright tests cover this
-- Which PHPUnit tests cover this
+- Playwright tests covering this
+- PHPUnit tests covering this
 
 ## Risk Level
-Low / Medium / High — reason
+Low/Medium/High — reason
 
 Resolves {KEY}-X
-Jira: https://{jira.cloud_id}/browse/{KEY}-X
+Jira: https://{jira_cloud_id}/browse/{KEY}-X
+```
 
----
+4. Push and create PR:
+```bash
+git push -u origin $(git branch --show-current)
+gh pr create --title "..." --body "..." --base main
+```
 
-5. Push the branch and create the PR using gh CLI:
-   ```bash
-   git push -u origin $(git branch --show-current)
-   ```
-   Then create the PR:
-   ```bash
-   gh pr create --title "feat({KEY}-X): short description" --body "PR description" --base main
-   ```
-
-6. Confirm the PR URL with the user.
+5. Confirm PR URL with user.
 
 ## Important Rules
-- Always reference the Jira ticket with "Resolves {KEY}-X" and the Jira link
-- Never raise a PR without tests existing or a documented manual test plan
-- Always use conventional commit format with Jira key: feat({KEY}-X):
-- Never include sensitive data in PR descriptions
+- Always reference Jira with "Resolves {KEY}-X" and link
+- Never raise PR without tests or documented manual test plan
+- Always use conventional commit format: `feat({KEY}-X):`

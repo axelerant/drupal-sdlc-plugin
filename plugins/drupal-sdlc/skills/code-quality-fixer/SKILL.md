@@ -14,7 +14,7 @@ Fix PHPStan, PHPCS, twigcs, and yamllint violations in Drupal custom modules.
 
 ## Project Quality Command
 
-Read `quality_command` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
+See [project-environment.md](../_shared/project-environment.md) for `quality_command`.
 
 ## Errors to fix
 
@@ -22,20 +22,18 @@ $ARGUMENTS
 
 ## Workflow
 
-1. Identify the error source (PHPStan, PHPCS, twigcs, or yamllint format)
-2. Fix each error following the patterns below
-3. Apply fixes file by file
-4. Re-run the detected quality command to verify fixes
+1. Identify error source (PHPStan, PHPCS, twigcs, yamllint)
+2. Fix each error using patterns below
+3. Re-run quality command to verify
 
 ### PHPStan Fixes
 
 | Error Pattern | Fix |
 |---|---|
-| Missing return type | Add `: void`, `: string`, `: array`, `: int`, `: bool`, or `: mixed` |
+| Missing return type | Add `: void`, `: string`, `: array`, etc. |
 | Missing parameter type | Add type hint |
-| Cannot access property on null | Add null check: `if ($entity === NULL) { return; }` |
-| Null passed to non-nullable | Add null coalescing: `$value ?? ''` |
-| Property has no type | Add typed property: `protected string $value;` |
+| Cannot access property on null | Add null check |
+| Null passed to non-nullable | Use null coalescing: `$value ?? ''` |
 
 ### PHPCS Fixes (Drupal Standard)
 
@@ -53,12 +51,12 @@ $ARGUMENTS
 | `\Drupal::service()` in class | Refactor to constructor injection |
 | `\Drupal::config()` in class | Inject `@config.factory` |
 
-### Twigcs / yamllint Fixes
+### Twigcs / yamllint
 
-- Twig: space after `:` in hash literals, commas between values, newline after block tags
-- YAML: 2-space indentation, no trailing spaces, no duplicate keys
+- Twig: space after `:`, commas between values, newline after block tags
+- YAML: 2-space indent, no trailing spaces, no duplicate keys
 
 ## Important Notes
 
 - Only fix files in `web/modules/custom/`. Never modify contrib, core, or vendor.
-- After fixing type hints, ensure method signatures match any interface or parent class.
+- After fixing type hints, ensure signatures match interfaces/parent classes.

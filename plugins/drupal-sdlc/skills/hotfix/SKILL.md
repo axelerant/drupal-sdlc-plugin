@@ -10,82 +10,55 @@ Streamlined workflow for urgent fixes. Skips spec generation for speed.
 
 ## Project Environment
 
-Read all runtime values from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session):
-- `drush_prefix` — e.g. `ddev drush` or `drush`
-- `quality_command` — e.g. `ddev composer run-script quality`
-- `jira_cloud_id` — from the **Jira cloud ID:** line
-
-If any value is missing from CLAUDE.md, run `/drupal-sdlc:onboarding` before continuing.
-
-## Instructions
-
-You are running a streamlined hotfix workflow for an urgent fix.
-This skips the spec-writer step but still follows quality and testing standards.
+See [project-environment.md](../_shared/project-environment.md) for runtime values from CLAUDE.md.
 
 ---
 
 ### Step 1 — Read the Jira ticket
 
-Use Atlassian MCP getJiraIssue to read ticket $ARGUMENTS.
+Use Atlassian MCP `getJiraIssue` to read ticket $ARGUMENTS.
 Extract: summary, description, reproduction steps, expected behavior.
 
-**On Failure:** Present the error to the user. Do NOT proceed.
+**On Failure:** Present error. Do NOT proceed.
 
 ---
 
 ### Step 2 — Create hotfix branch
 
-Switch to main and pull latest:
 ```bash
 git checkout main && git pull origin main
 ```
 
-Create a new git branch:
-`hotfix/$ARGUMENTS-short-description`
-
-Where short-description is 3-4 words from the ticket summary in kebab-case.
+Branch: `hotfix/$ARGUMENTS-short-description` (3-4 words, kebab-case).
 
 ---
 
 ### Step 3 — Transition ticket to In Progress
 
-Use Atlassian MCP getTransitionsForJiraIssue to find the "In Progress" transition ID,
-then use transitionJiraIssue to move $ARGUMENTS to "In Progress".
+Use Atlassian MCP `getTransitionsForJiraIssue` then `transitionJiraIssue`.
 
 ---
 
 ### Step 4 — Implement the fix
 
-Diagnose the issue and implement the fix.
+Diagnose and fix. After every file change, run the quality command.
 
-After every file change:
-- Run the detected quality command
-- Fix any failures before continuing
-
-For config YAML changes always run in this exact order:
-1. {drush_prefix} config:import -y
-2. {drush_prefix} config:export -y
-3. {drush_prefix} config:status (must show "No differences")
+For config changes, follow [config-workflow.md](../_shared/config-workflow.md).
 
 ---
 
 ### Step 5 — Validate
 
-Run the validate skill. Everything must pass before moving on.
-If anything fails — fix it, re-run validation. Repeat until clean.
+Run the validate skill. Fix and re-run until clean.
 
 ---
 
 ### Step 6 — Run tests
 
-Run existing Playwright and PHPUnit tests to ensure no regressions.
-If needed, add a regression test for the specific bug being fixed.
+Run existing tests + add regression test for the bug if needed. See [test-workflow.md](../_shared/test-workflow.md).
 
-Run the regression/feature test first (fast), then the full suite:
 ```bash
-# Scoped — run the test file for the affected area first
 cd tests/playwright && npx playwright test {affected-test-file} --reporter=list 2>&1
-# Full suite — confirm no regressions
 cd tests/playwright && npx playwright test --reporter=list 2>&1
 ```
 
@@ -95,42 +68,28 @@ NEVER proceed if any new test failures were introduced.
 
 ### Step 7 — Create PR
 
-Push the branch and create the PR using gh CLI:
 ```bash
 git push -u origin $(git branch --show-current)
-gh pr create --title "fix({KEY}-X): short description of fix" --body "PR body" --base main
+gh pr create --title "fix({KEY}-X): short description" --body "PR body" --base main
 ```
 
-**PR body must include:**
-- What was broken
-- Root cause
-- What was fixed
-- Reference: `Fixes {KEY}-X`
-- Jira link
-- Test results
-- Risk level
+PR body: what was broken, root cause, what was fixed, `Fixes {KEY}-X`, Jira link, test results, risk level.
 
 ---
 
 ### Step 8 — Post PR link to Jira
 
-Use Atlassian MCP addCommentToJiraIssue to post the PR URL on the ticket.
+Use Atlassian MCP `addCommentToJiraIssue` to post PR URL.
 
 ---
 
 ### Step 9 — Notify user
 
-Tell the user:
-- PR URL
-- Jira ticket URL
-- Test results
-- Risk level
-- "Hotfix PR is ready for your review and merge."
+PR URL, Jira ticket URL, test results, risk level. "Hotfix PR is ready for your review and merge."
 
 ## Hard Rules
 
-- Never skip validation (Step 5)
-- Never skip tests (Step 6)
-- Never modify protected files without explicit user approval
-- Never write UUID values in config YAML
-- Always post PR link back to Jira ticket
+See [hard-rules.md](../_shared/hard-rules.md). Key rules:
+- Never skip validation or tests
+- Never modify protected files without approval
+- Always post PR link back to Jira

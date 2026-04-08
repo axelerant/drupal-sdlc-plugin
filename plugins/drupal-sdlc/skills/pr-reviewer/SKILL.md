@@ -6,20 +6,11 @@ argument-hint: "<PR number>"
 
 # PR Reviewer
 
-Review a pull request and post the findings as a comment on the PR.
+Review a pull request and post findings as a PR comment.
 
 ## Project Environment
 
-Read `github_owner` and `github_repo` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
-
-## Protected Files
-The following files are always protected (blocked by pre-tool hooks):
-- web/sites/default/settings.php
-- web/sites/default/settings.ddev.php
-- *.install files
-- config_split.config_split.*.yml
-
-Check CLAUDE.md for any additional project-specific protected files or high-risk modules.
+See [project-environment.md](../_shared/project-environment.md) for `github_owner` and `github_repo`. Check CLAUDE.md for project-specific protected files.
 
 ## Current Branch
 ```
@@ -41,131 +32,73 @@ Check CLAUDE.md for any additional project-specific protected files or high-risk
 !`git diff main -- '*.yml' 2>/dev/null | head -300`
 ```
 
-> To review any file in full: `git diff main -- path/to/file`
-
 ## Instructions
 
 ### Step 1 — Analyze the PR
 
-Review the PR thoroughly and produce the following report:
+Produce:
 
-**Summary:**
-What does this PR do in plain English? (2-3 sentences max)
+**Summary:** What this PR does (2-3 sentences)
 
 **Risk Score:** Low / Medium / High
-
-Scoring guide:
-- Low: config YAML only, new files only, additive changes, no existing logic touched
-- Medium: modifies existing logic, touches hooks, changes service behaviour
-- High: touches protected files, entity hooks, OAuth flows, install hooks, cross-module changes
-
-**Risk Reasons:**
-- List specific reasons for the risk score
+- Low: config only, new files, additive, no existing logic touched
+- Medium: modifies existing logic, touches hooks, changes service behavior
+- High: touches protected files, entity hooks, OAuth, install hooks, cross-module
 
 **Checklist:**
-- [ ] Follows conventional commit format with Jira key
-- [ ] References Jira ticket with "Resolves {KEY}-X" and Jira link
+- [ ] Conventional commit format with Jira key
+- [ ] References Jira with "Resolves {KEY}-X" and link
 - [ ] No protected files modified without approval
-- [ ] New code has tests or a documented manual test plan
+- [ ] New code has tests or manual test plan
 - [ ] Config YAML has no hand-written uuid or _core keys
-- [ ] No \Drupal::service() calls inside classes
-- [ ] Services use constructor injection
-- [ ] Quality checker has been run
-- [ ] config:status clean before commit (if config changed)
+- [ ] No `\Drupal::service()` in classes — uses constructor injection
+- [ ] Quality checker run
+- [ ] config:status clean (if config changed)
 
 **Security Checklist:**
-- [ ] No raw SQL without parameterization (use Database API)
-- [ ] No unescaped user input in output (XSS prevention)
+- [ ] No raw SQL without parameterization
+- [ ] No unescaped user input in output (XSS)
 - [ ] No hardcoded credentials or API keys
-- [ ] Routes have `_permission` or `_access` requirements
-- [ ] Entity access checks present where needed
-- [ ] File uploads restricted to safe extensions (if applicable)
-- [ ] No use of `eval()`, `exec()`, or `shell_exec()` on user input
+- [ ] Routes have `_permission` or `_access`
+- [ ] Entity access checks present
+- [ ] File uploads restricted to safe extensions
+- [ ] No `eval()`/`exec()`/`shell_exec()` on user input
 
 **AC Coverage Matrix:**
-Compare the spec's acceptance criteria against actual tests in the PR:
 | AC | Criterion | Test File | Status |
 |---|---|---|---|
-| AC-1 | ... | tests/playwright/... | Covered / Missing |
+| AC-1 | ... | ... | Covered / Missing |
 
-**Flags — Needs Human Review:**
-List specific files or lines a human must review before merge.
-If none, say "None — safe to merge after automated checks pass."
+**Flags — Needs Human Review:** List specific files/lines, or "None — safe to merge."
 
-**What's Missing:**
-- Any tests that should exist but don't
-- Any documentation that should be updated
-- Any follow-up Jira tickets to create
+**What's Missing:** Tests, docs, follow-up tickets needed.
 
-**Verdict:**
-One of:
-- Approved — safe to merge
-- Approved with comments — merge after addressing notes
-- Changes requested — do not merge until resolved
+**Verdict:** Approved / Approved with comments / Changes requested
 
 ---
 
-### Step 2 — Fix any blocking issues
+### Step 2 — Fix blocking issues
 
-If verdict is "Changes requested":
-- Fix the issues in the codebase
-- Commit and push the fixes
-- Re-run quality checks and tests
-- Re-run this skill until verdict is "Approved" or "Approved with comments"
+If "Changes requested": fix in codebase, commit, push, re-run quality and tests. Repeat until Approved.
 
 ---
 
-### Step 3 — Post the review as a PR comment
+### Step 3 — Post review as PR comment
 
-**This step is mandatory. Always post the review to GitHub.**
-
-Use gh CLI to post the complete review as a PR comment:
+**Mandatory.** Use gh CLI:
 ```bash
 gh pr comment {PR_NUMBER} --body "review content"
 ```
-Where {PR_NUMBER} is the PR number (auto-detected from current branch if omitted).
 
-Format the comment body as:
-
-## Code Review
-
-**Risk Score:** {Low/Medium/High}
-
-### Summary
-{summary}
-
-### Checklist
-{checklist with pass/fail for each item}
-
-### Security Checklist
-{security checklist with pass/fail for each item}
-
-### AC Coverage
-{AC coverage matrix}
-
-### Risk Reasons
-{reasons}
-
-### Flags — Needs Human Review
-{flags or "None — safe to merge"}
-
-### What's Missing
-{missing items or "Nothing — PR is complete"}
-
-### Verdict
-{full verdict with explanation}
+Format: `## Code Review` with sections for Risk Score, Summary, Checklist, Security, AC Coverage, Flags, Missing, Verdict.
 
 ---
 
 ### Step 4 — Confirm to user
 
-After posting, tell the user:
-- "Review posted as a comment on PR #{number}"
-- The verdict
-- Any items that need to be addressed before merging
+"Review posted as a comment on PR #{number}" + verdict + items to address.
 
 ## Hard Rules
-- Always post the review to GitHub — never skip Step 3
-- Never use event: "APPROVE" — GitHub blocks self-approval, always post as a comment via `gh pr comment`
-- Always fix "Changes requested" findings before posting the final review
-- Never tell the user the review is done without confirming it was posted to GitHub
+- Always post review to GitHub — never skip Step 3
+- Never use event: "APPROVE" — post as comment via `gh pr comment`
+- Fix "Changes requested" findings before posting final review

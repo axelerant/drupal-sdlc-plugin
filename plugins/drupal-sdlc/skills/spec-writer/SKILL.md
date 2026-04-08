@@ -10,7 +10,7 @@ Turn a plain English idea into a structured, buildable Drupal spec.
 
 ## Project Environment
 
-Read `drush_prefix` from the **Drupal SDLC Plugin Configuration** section of CLAUDE.md (auto-loaded every session). If missing, run `/drupal-sdlc:onboarding` first.
+See [project-environment.md](../_shared/project-environment.md) for `drush_prefix`.
 
 ## Existing Project Context (cached — valid 24h)
 ```
@@ -22,75 +22,45 @@ $ARGUMENTS
 
 ## Instructions
 
-You are helping someone build a Drupal feature.
-Translate their plain English idea into a complete, buildable spec.
+Translate the user's idea into a complete, buildable spec. Ask clarifying questions if anything is ambiguous.
 
-Ask clarifying questions if anything is ambiguous before writing the spec.
-
-The spec MUST name specific Drupal constructs:
-- Content type machine names (e.g. `blog_post`, `event`)
-- Field machine names and types (e.g. `field_author` entity_reference to user)
-- View machine names and display modes
-- Block plugin IDs or block placement
-- Template file names (e.g. `node--blog-post.html.twig`)
-- Permission strings (e.g. `access content`, `create blog_post content`)
-- Menu link placements
+The spec MUST name specific Drupal constructs: content type machine names, field machine names + types, view machine names, block plugin IDs, template file names, permission strings, menu link placements.
 
 ## Output Format
 
-Produce the spec in this exact structure:
-
----
-
 ### Feature: {name}
 
-**Intent:**
-One sentence — what this does and why.
+**Intent:** One sentence — what and why.
 
-**What Already Exists:**
-List relevant existing content types, fields, views, modules from the project context above.
+**What Already Exists:** Relevant existing content types, fields, views, modules.
 
-**What Needs to Be Built:**
-List everything new that this feature requires.
+**What Needs to Be Built:** Everything new this feature requires.
 
 **Drupal Implementation Plan:**
-- Content types needed (new or existing, with machine names)
-- Fields needed (machine name, type, cardinality, required)
-- Views needed (machine name, display type, filters, sorts)
-- Blocks needed (plugin ID or placed block)
-- Templates needed (file name, what it renders)
-- Permissions needed (string, what it controls)
-- Custom module needed? (yes/no, why)
-- Config only or config + code?
-- Any contrib modules needed?
+- Content types (new/existing, machine names)
+- Fields (machine name, type, cardinality, required)
+- Views (machine name, display type, filters, sorts)
+- Blocks, templates, permissions
+- Custom module needed? Config only or config + code?
+- Contrib modules needed?
 
 **Acceptance Criteria:**
-Numbered list with test mapping:
-
 | AC | Criterion | Test File | Test Name |
 |---|---|---|---|
-| AC-1 | Given X, when Y, then Z | tests/playwright/tests/{category}/{name}.spec.ts | should do X @smoke @fast @readOnly |
-| AC-2 | ... | ... | ... |
+| AC-1 | Given X, when Y, then Z | tests/playwright/tests/{cat}/{name}.spec.ts | should do X @smoke @fast @readOnly |
 
 **Files to Create/Modify:**
 | File | Action | Reason |
 |---|---|---|
-| config/sync/... | Create | new content type |
-| web/modules/custom/... | Create | custom logic |
 
-**Test Plan:**
-- Playwright: what pages to visit, what to verify, which roles to test as
-- PHPUnit: what service logic to unit test (if any)
+**Test Plan:** Playwright + PHPUnit coverage.
 
-**Risk Level:** Low / Medium / High
-**Reason:** why this risk level
+**Risk Level:** Low/Medium/High — reason.
 
-**Open Questions:**
-- Anything that needs clarification before building
+**Open Questions:** Anything needing clarification.
 
 ---
 
-**STOP.** After outputting the spec, ask:
-"Spec is ready for your review. Please say 'approved' or 'go ahead' to proceed, or let me know what changes you'd like."
+**STOP.** After outputting the spec, ask: "Spec is ready for your review. Please say 'approved' or 'go ahead' to proceed, or let me know what changes you'd like."
 
-Do NOT proceed to implementation until the user explicitly approves.
+Do NOT proceed to implementation until explicitly approved.
