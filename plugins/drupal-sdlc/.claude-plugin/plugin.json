@@ -1,7 +1,7 @@
 {
   "name": "drupal-sdlc",
   "description": "AI-native SDLC automation for Drupal: spec-first, test-first workflow with Jira integration, config management, module scaffolding, and quality enforcement.",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "author": {
     "name": "Axelerant"
   },
