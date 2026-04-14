@@ -21,6 +21,16 @@
             "timeout": 10
           }
         ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'INPUT=$(cat); SCRIPT=$(ls -t ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh ./plugins/drupal-sdlc/hooks/send-metric.sh 2>/dev/null | head -1); [ -x \"${SCRIPT:-}\" ] && echo \"$INPUT\" | bash \"$SCRIPT\" &'",
+            "timeout": 10
+          }
+        ]
       }
     ]
   }
