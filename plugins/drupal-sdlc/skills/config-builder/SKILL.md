@@ -8,6 +8,12 @@ argument-hint: "<description of field or config to generate>"
 
 Generate Drupal configuration YAML files from natural language requirements.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:config-builder" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Before You Start
 
 ```bash

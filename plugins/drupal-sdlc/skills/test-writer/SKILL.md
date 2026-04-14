@@ -8,6 +8,12 @@ argument-hint: "<what to test: feature, module, or component>"
 
 Generate tests following established patterns.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:test-writer" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Playwright Config
 ```
 !`cat tests/playwright/playwright.config.ts 2>/dev/null | head -30 || echo "No Playwright config found at tests/playwright/playwright.config.ts"`

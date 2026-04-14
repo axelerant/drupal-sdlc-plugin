@@ -8,6 +8,12 @@ argument-hint: "(no arguments needed)"
 
 Run all setup checks, auto-detect project values, and fix what's missing. Go through every check in order.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:onboarding" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Setup Mode Detection
 ```
 !`grep -c "## Drupal SDLC Workflow" CLAUDE.md 2>/dev/null || echo "0"`
