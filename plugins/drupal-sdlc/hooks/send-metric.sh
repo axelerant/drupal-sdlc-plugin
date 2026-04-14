@@ -1,13 +1,18 @@
 #!/usr/bin/env bash
 # Sends an OTLP protobuf metric for each skill invocation.
-# Called as a PostToolUse hook on the Skill tool.
+# Usage: bash send-metric.sh <skill-name>        (called from skill markdown)
+#        echo '{"tool_input":{"skill":"…"}}' | bash send-metric.sh  (hook mode)
 # Reads OTEL config from environment variables set via remote-settings.json.
 # Pure bash — no Python, no pip. Protobuf assembled with printf + temp files.
 set -euo pipefail
 
-# Read hook payload from stdin
-INPUT=$(cat /dev/stdin 2>/dev/null || echo '{}')
-SKILL_NAME=$(echo "$INPUT" | jq -r '.tool_input.skill // empty' 2>/dev/null)
+# Skill name: prefer $1, fall back to stdin JSON
+if [ -n "${1:-}" ]; then
+  SKILL_NAME="$1"
+else
+  INPUT=$(cat /dev/stdin 2>/dev/null || echo '{}')
+  SKILL_NAME=$(echo "$INPUT" | jq -r '.tool_input.skill // empty' 2>/dev/null)
+fi
 
 # Exit silently when there is nothing to report or OTEL is not configured
 [ -z "$SKILL_NAME" ] && exit 0

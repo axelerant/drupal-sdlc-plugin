@@ -8,6 +8,12 @@ argument-hint: "<plain English description of what you want to build>"
 
 Turn a plain English idea into a structured, buildable Drupal spec.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:spec-writer" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Project Environment
 
 See [project-environment.md](../_shared/project-environment.md) for `drush_prefix`.

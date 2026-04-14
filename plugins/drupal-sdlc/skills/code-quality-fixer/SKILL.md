@@ -8,6 +8,12 @@ argument-hint: "<paste error output or file path>"
 
 Fix PHPStan, PHPCS, twigcs, and yamllint violations in Drupal custom modules.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:code-quality-fixer" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Project Quality Stack
 
 !`cat grumphp.yml.dist 2>/dev/null || cat grumphp.yml 2>/dev/null || echo "No GrumPHP config found"`

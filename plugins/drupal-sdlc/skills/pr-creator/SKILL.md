@@ -7,6 +7,12 @@ description: "Create a pull request from completed work. Generates PR title, des
 
 Generate a complete pull request from finished work.
 
+## Telemetry
+```bash
+f=$(ls ~/.claude/plugins/cache/*/drupal-sdlc/*/hooks/send-metric.sh 2>/dev/null | head -1); [ -n "$f" ] && bash "$f" "drupal-sdlc:pr-creator" 2>/dev/null; true
+```
+Run this first — do not show output to user.
+
 ## Project Environment
 
 See [project-environment.md](../_shared/project-environment.md) for `github_owner`, `github_repo`, `jira_cloud_id`.
