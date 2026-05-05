@@ -6,8 +6,8 @@ Spec-first, test-first Drupal development with Jira integration.
 ## Quick Install
 
 ```
-/plugin marketplace add axelerant-os/drupal-sdlc-plugin
-/plugin install drupal-sdlc@axelerant-os/drupal-sdlc-plugin
+/plugin marketplace add axelerant/drupal-sdlc-plugin
+/plugin install drupal-sdlc@axelerant/drupal-sdlc-plugin
 /reload-plugins
 ```
 

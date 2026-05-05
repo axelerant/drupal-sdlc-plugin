@@ -89,7 +89,7 @@ Or enable auto-update: `/plugin` → Marketplaces → `drupal-sdlc-plugin` → E
 
 **`/plugin marketplace add` returns a network error**
 Cause: GitHub not reachable.
-Fix: Check internet connection. Verify `https://github.com/axelerant-os/drupal-sdlc-plugin` is accessible.
+Fix: Check internet connection. Verify `https://github.com/axelerant/drupal-sdlc-plugin` is accessible.
 
 ---
 

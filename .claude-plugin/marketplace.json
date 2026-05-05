@@ -12,7 +12,7 @@
       "description": "AI-native SDLC automation for Drupal: spec-first, test-first workflow with Jira integration, config management, module scaffolding, and quality enforcement.",
       "category": "development",
       "source": "./plugins/drupal-sdlc",
-      "homepage": "https://github.com/axelerant-os/drupal-sdlc-plugin"
+      "homepage": "https://github.com/axelerant/drupal-sdlc-plugin"
     }
   ]
 }

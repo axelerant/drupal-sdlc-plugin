@@ -51,8 +51,8 @@ Authorize with your Axelerant Atlassian account. This is a one-time OAuth flow.
 Run these inside a Claude Code session opened from your Drupal project directory:
 
 ```
-/plugin marketplace add axelerant-os/drupal-sdlc-plugin
-/plugin install drupal-sdlc@axelerant-os/drupal-sdlc-plugin
+/plugin marketplace add axelerant/drupal-sdlc-plugin
+/plugin install drupal-sdlc@axelerant/drupal-sdlc-plugin
 /reload-plugins
 ```
 
@@ -101,7 +101,7 @@ Team members only need to run Steps 1–3 once per machine (Node, gh CLI, Atlass
 mkdir -p .github/workflows
 ```
 
-Copy both workflow templates from the [plugin repository](https://github.com/axelerant-os/drupal-sdlc-plugin/tree/main/plugins/drupal-sdlc/templates):
+Copy both workflow templates from the [plugin repository](https://github.com/axelerant/drupal-sdlc-plugin/tree/main/plugins/drupal-sdlc/templates):
 - `ci.yml` → `.github/workflows/ci.yml`
 - `jira-transition.yml` → `.github/workflows/jira-transition.yml`
 
