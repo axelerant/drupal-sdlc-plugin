@@ -1,5 +1,10 @@
 # Changelog
 
+## [Unreleased]
+
+### Fixed
+- Protected file guard (`PreToolUse` hook) now actually blocks writes to `settings.php`, `settings.ddev.php`, `*.install` and `config_split.config_split.*` files. It exited with code 1, which Claude Code treats as a non-blocking error, so the write still happened. It now exits with code 2 and prints the reason to stderr so Claude sees it.
+
 ## [1.0.0] - 2026-04-07
 
 ### Added
