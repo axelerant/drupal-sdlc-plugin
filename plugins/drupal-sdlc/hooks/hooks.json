@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bash -c 'FILE=$(cat /dev/stdin | jq -r \".tool_input.file_path // empty\" 2>/dev/null); [ -z \"$FILE\" ] && exit 0; for pat in \"settings.php\" \"settings.ddev.php\"; do [[ \"$FILE\" == *\"$pat\" ]] && echo \"BLOCKED: $pat is a core protected file. Override requires explicit user approval.\" && exit 1; done; [[ \"$FILE\" == *.install ]] && echo \"BLOCKED: .install files require explicit approval.\" && exit 1; [[ \"$FILE\" == *config_split.config_split.* ]] && echo \"BLOCKED: config split files require explicit approval.\" && exit 1; exit 0'"
+            "command": "bash -c 'FILE=$(cat /dev/stdin | jq -r \".tool_input.file_path // empty\" 2>/dev/null); [ -z \"$FILE\" ] && exit 0; for pat in \"settings.php\" \"settings.ddev.php\"; do [[ \"$FILE\" == *\"$pat\" ]] && echo >&2 \"BLOCKED: $pat is a core protected file. Override requires explicit user approval.\" && exit 2; done; [[ \"$FILE\" == *.install ]] && echo >&2 \"BLOCKED: .install files require explicit approval.\" && exit 2; [[ \"$FILE\" == *config_split.config_split.* ]] && echo >&2 \"BLOCKED: config split files require explicit approval.\" && exit 2; exit 0'"
           }
         ]
       }
